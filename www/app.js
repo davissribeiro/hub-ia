@@ -132,6 +132,12 @@
     }
   }
 
+  function formatVersionLabel(ver) {
+    const clean = String(ver || "").trim();
+    if (!clean) return "—";
+    return /^\d/.test(clean) ? `v${clean}` : clean;
+  }
+
   function formatBytes(bytes) {
     if (!bytes || bytes <= 0) return "";
     const mb = bytes / (1024 * 1024);
@@ -652,7 +658,7 @@
 
         <div class="metrics-strip">
           <div class="metric-item">
-            <div class="metric-value">v${escapeHtml(app.version || "1.0")}</div>
+            <div class="metric-value">${escapeHtml(formatVersionLabel(app.version))}</div>
             <div class="metric-label">Versão</div>
           </div>
           <div class="metric-item">
@@ -670,57 +676,56 @@
         </div>
 
         <div class="detail-actions">
-          <button
-            type="button"
-            class="btn btn-primary ${apkUrl ? "" : "is-placeholder"}"
-            id="btnDownloadApk"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            ${apkUrl ? "Baixar APK" : "APK (configurar link)"}
-          </button>
+          ${
+            apkUrl
+              ? `<button type="button" class="btn btn-primary" id="btnDownloadApk">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  Baixar APK
+                </button>`
+              : ""
+          }
 
-          <button
-            type="button"
-            class="btn btn-secondary ${websiteUrl ? "" : "is-placeholder"}"
-            id="btnOpenWebsite"
-          >
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="2" y1="12" x2="22" y2="12"></line>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-            ${websiteUrl ? "Abrir site" : "Site (configurar link)"}
-          </button>
+          ${
+            websiteUrl
+              ? `<button type="button" class="btn ${apkUrl ? "btn-secondary" : "btn-primary"}" id="btnOpenWebsite">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  Abrir site
+                </button>`
+              : ""
+          }
 
-          <button
-            type="button"
-            class="btn btn-ghost ${releasesUrl ? "" : "is-placeholder"}"
-            id="btnOpenReleases"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-              <line x1="7" y1="7" x2="7.01" y2="7"></line>
-            </svg>
-            Releases
-          </button>
-        </div>
+          ${
+            releasesUrl
+              ? `<button type="button" class="btn ${!apkUrl && !websiteUrl ? "btn-primary" : "btn-ghost"}" id="btnOpenReleases">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                  </svg>
+                  Releases
+                </button>`
+              : ""
+          }
 
-        ${
-          repoUrl
-            ? `<div class="detail-secondary-links">
-                <button type="button" class="btn btn-ghost" id="btnOpenRepo">
+          ${
+            repoUrl
+              ? `<button type="button" class="btn btn-ghost" id="btnOpenRepo">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
                   </svg>
-                  Código no GitHub
-                </button>
-              </div>`
-            : `<div style="height: 12px;"></div>`
-        }
+                  Código
+                </button>`
+              : ""
+          }
+        </div>
+        <div style="height: 10px;"></div>
 
         ${
           highlights.length
@@ -775,7 +780,7 @@
         <div class="detail-section">
           <h2 class="section-title">
             <span>Novidades</span>
-            <span class="pill">v${escapeHtml(app.version || "1.0")}</span>
+            <span class="pill">${escapeHtml(formatVersionLabel(app.version))}</span>
           </h2>
           <div class="release-notes">${changelogHtml}</div>
         </div>
@@ -800,7 +805,7 @@
               <span class="info-value">${
                 app.githubRepo
                   ? escapeHtml(app.githubRepo)
-                  : "Configurar em apps.json"
+                  : "Privado / externo"
               }</span>
             </div>
             ${

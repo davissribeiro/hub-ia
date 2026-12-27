@@ -8,224 +8,219 @@
   },
   "categories": [
     "Todos",
-    "Produtividade",
     "Utilidades",
-    "Criativo",
-    "Educação",
-    "Automação"
+    "Produtividade"
   ],
   "apps": [
     {
-      "id": "resumo-ia",
-      "name": "Resumo IA",
-      "shortTag": "PDF e notas",
-      "category": "Produtividade",
-      "icon": "assets/icons/resumo-ia.png",
-      "accentColor": "#1A73E8",
-      "developer": "davissribeiro",
-      "version": "1.4.0",
-      "size": "8,4 MB",
-      "platforms": ["Android", "Web"],
-      "updatedAt": "2026-12-18",
-      "isExample": true,
-      "githubRepo": "",
-      "apkUrl": "",
-      "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Transforme PDFs extensos, artigos e anotações de reunião em resumos objetivos com pontos-chave e lista de tarefas.",
-      "description": "O Resumo IA nasceu para acelerar a leitura no dia a dia. Envie um texto, cole um link ou selecione um documento para receber uma síntese clara, estruturada em tópicos acionáveis, além de perguntas rápidas para revisar o conteúdo.",
-      "features": [
-        "Resumo em 3 níveis: rápido, médio e detalhado",
-        "Extração automática de tarefas e datas citadas",
-        "Histórico salvo localmente para consulta offline",
-        "Exportação direta em texto limpo ou Markdown"
-      ],
-      "changelog": [
-        "Novo modo de leitura noturna com alto contraste",
-        "Melhoria na extração de tópicos em documentos longos",
-        "Ajustes de desempenho no WebView Android"
-      ],
-      "highlights": [
-        { "title": "Síntese em segundos", "subtitle": "Tópicos claros e diretos ao ponto" },
-        { "title": "Lista de ações", "subtitle": "Detecta pendências e próximos passos" },
-        { "title": "Pronto para offline", "subtitle": "Seus últimos resumos sempre à mão" }
-      ]
-    },
-    {
-      "id": "voz-studio",
-      "name": "Voz Studio",
-      "shortTag": "Áudio e texto",
-      "category": "Produtividade",
-      "icon": "assets/icons/voz-studio.png",
-      "accentColor": "#EA580C",
-      "developer": "davissribeiro",
-      "version": "1.2.1",
-      "size": "11,2 MB",
-      "platforms": ["Android", "Web"],
-      "updatedAt": "2026-12-12",
-      "isExample": true,
-      "githubRepo": "",
-      "apkUrl": "",
-      "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Grave áudios ou importe gravações para transcrever, revisar pontuação e organizar ideias por voz.",
-      "description": "Ideal para capturar ideias no trânsito ou transformar áudios longos em texto pronto para enviar. O Voz Studio limpa hesitações, separa falas em parágrafos e gera sugestões de título e resumo.",
-      "features": [
-        "Transcrição rápida otimizada para português",
-        "Correção automática de pontuação e parágrafos",
-        "Resumo de um clique para áudios longos",
-        "Cópia instantânea para WhatsApp ou notas"
-      ],
-      "changelog": [
-        "Suporte a importação de arquivos .m4a e .ogg",
-        "Redução no tempo de processamento inicial",
-        "Botão rápido para compartilhar apenas o resumo"
-      ],
-      "highlights": [
-        { "title": "Captura imediata", "subtitle": "Do microfone direto ao texto limpo" },
-        { "title": "Português natural", "subtitle": "Pontuação e quebras de linha fiéis" },
-        { "title": "Resumo inteligente", "subtitle": "Envie só o essencial em segundos" }
-      ]
-    },
-    {
-      "id": "lente-scan",
-      "name": "Lente Scan",
-      "shortTag": "OCR e visão",
+      "id": "visor",
+      "name": "Visor",
+      "shortTag": "Redes sem app",
       "category": "Utilidades",
-      "icon": "assets/icons/lente-scan.png",
-      "accentColor": "#0D9488",
+      "icon": "assets/icons/visor.png",
+      "accentColor": "#374151",
       "developer": "davissribeiro",
-      "version": "0.9.5",
-      "size": "14,0 MB",
-      "platforms": ["Android"],
-      "updatedAt": "2026-12-05",
-      "isExample": true,
-      "githubRepo": "",
-      "apkUrl": "",
-      "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Aponte a câmera para recibos, quadros e livros para extrair texto editável, traduzir ou explicar o conteúdo.",
-      "description": "O Lente Scan combina leitura óptica de caracteres com compreensão visual para ajudar em tarefas rápidas: ler etiquetas em outro idioma, copiar dados de um comprovante ou entender um diagrama.",
+      "version": "0.2-build1",
+      "size": "16 KB",
+      "platforms": ["Android", "Web"],
+      "updatedAt": "2026-11-30",
+      "githubRepo": "davissribeiro/visualizador-de-rede-social",
+      "apkUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/download/v0.2-build1/Visor.apk",
+      "releasesUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/tag/v0.2-build1",
+      "websiteUrl": "https://davissribeiro.github.io/visualizador-de-rede-social/",
+      "summary": "Ver posts de redes sociais sem precisar de seus aplicativos nem da visualização limitada do navegador sem login.",
+      "description": "O Visor permite abrir e visualizar publicações de redes sociais diretamente pelo celular ou navegador, de forma leve e sem precisar manter vários aplicativos instalados ou enfrentar bloqueios de visualização.",
       "features": [
-        "Extração precisa de texto pela câmera ou galeria",
-        "Tradução contextual instantânea",
-        "Leitura automática de tabelas e recibos",
-        "Compartilhamento rápido do texto capturado"
+        "Acesso direto a posts sem precisar dos apps oficiais",
+        "Evita a visualização limitada do navegador sem login",
+        "Versão web rápida e APK Android super leve",
+        "Atualizações e APK sincronizados direto das Releases do GitHub"
       ],
       "changelog": [
-        "Melhoria no recorte automático de documentos",
-        "Detecção mais estável em ambientes com pouca luz"
+        "Baixe o Visor.apk no celular e instale.",
+        "Build v0.2-build1 publicada no GitHub Releases."
       ],
       "highlights": [
-        { "title": "Scanner inteligente", "subtitle": "Texto editável a partir de qualquer foto" },
-        { "title": "Tradução na hora", "subtitle": "Entenda rótulos, placas e manuais" },
-        { "title": "Tabelas e notas", "subtitle": "Organiza valores em lista limpa" }
+        { "title": "Sem precisar do app", "subtitle": "Veja posts sem instalar redes sociais" },
+        { "title": "Web + Android", "subtitle": "Use no navegador ou pelo APK leve" },
+        { "title": "Acesso rápido", "subtitle": "Visualização limpa e sem login" }
       ]
     },
     {
-      "id": "rotina-bot",
-      "name": "Rotina Bot",
-      "shortTag": "Fluxos e alertas",
-      "category": "Automação",
-      "icon": "assets/icons/rotina-bot.png",
+      "id": "figurinhas",
+      "name": "Figurinhas",
+      "shortTag": "WhatsApp sem ads",
+      "category": "Utilidades",
+      "icon": "assets/icons/figurinhas.png",
       "accentColor": "#16A34A",
       "developer": "davissribeiro",
-      "version": "2.0.0",
-      "size": "6,8 MB",
+      "version": "0.3",
+      "size": "Android",
+      "platforms": ["Android"],
+      "updatedAt": "2026-12-27",
+      "githubRepo": "davissribeiro/figurinhas",
+      "apkUrl": "",
+      "releasesUrl": "https://github.com/davissribeiro/figurinhas/releases",
+      "websiteUrl": "",
+      "summary": "Criar figurinhas para o WhatsApp sem precisar ver propagandas.",
+      "description": "Aplicativo Android limpo e sem anúncios para criar, organizar e enviar pacotes de figurinhas para o WhatsApp, com suporte a figurinhas paradas e animadas e uma pasta fixa de figurinhas soltas.",
+      "features": [
+        "Totalmente livre de propagandas",
+        "Pasta fixa 'Figurinhas soltas' para paradas e animadas",
+        "Mover e copiar figurinhas entre pacotes em lote",
+        "Importação de .webp e imagens do celular ignorando repetidas",
+        "Importação de pacotes por link do Sticker.ly"
+      ],
+      "changelog": [
+        "Pasta fixa \"Figurinhas soltas\": sem limite, aceita paradas e animadas",
+        "Mover / Copiar figurinhas entre pacotes e soltas com modo de seleção",
+        "Importar .webp ou outras imagens do celular ignorando repetidas",
+        "Importar pacote do Sticker.ly pelo link (novo pacote ou soltas)",
+        "Compartilhar várias figurinhas ou link do Sticker.ly direto para o app"
+      ],
+      "highlights": [
+        { "title": "Zero propagandas", "subtitle": "Crie figurinhas sem interrupções" },
+        { "title": "Figurinhas soltas", "subtitle": "Organize paradas e animadas fácil" },
+        { "title": "Importação rápida", "subtitle": "Suporte a .webp e links externos" }
+      ]
+    },
+    {
+      "id": "analisador-xadrez",
+      "name": "Analisador Xadrez",
+      "shortTag": "Análise gratuita",
+      "category": "Utilidades",
+      "icon": "assets/icons/analisador-xadrez.png",
+      "accentColor": "#65A30D",
+      "developer": "davissribeiro",
+      "version": "app-v0.1-build7",
+      "size": "43 KB",
       "platforms": ["Android", "Web"],
-      "updatedAt": "2026-12-21",
-      "isExample": true,
-      "githubRepo": "",
-      "apkUrl": "",
-      "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Assistente leve para montar rotinas diárias, checklists guiados e lembretes inteligentes por linguagem natural.",
-      "description": "Digite algo como 'me lembrar de revisar as finanças todo domingo às 18h' e o Rotina Bot organiza a recorrência, o checklist e o resumo semanal do que foi concluído.",
+      "updatedAt": "2026-12-05",
+      "githubRepo": "davissribeiro/analisador-xadrez",
+      "apkUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/download/app-v0.1-build7/Analisador.apk",
+      "releasesUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/tag/app-v0.1-build7",
+      "websiteUrl": "https://davissribeiro.github.io/analisador-xadrez/",
+      "summary": "Análise de partidas de xadrez, no estilo chess.com, sem precisar pagar nada. Conta ainda com aberturas e fechamentos.",
+      "description": "Analise suas partidas de xadrez gratuitamente direto no navegador ou no celular via APK, com avaliação de lances, além de estudo de aberturas e fechamentos sem precisar de assinatura.",
       "features": [
-        "Criação de rotinas usando frases naturais",
-        "Checklists recorrentes para casa e trabalho",
-        "Visão enxuta apenas do foco de hoje",
-        "Backup simples em JSON"
+        "Análise de partidas inspirada no chess.com",
+        "Acesso gratuito sem assinatura ou limites pagos",
+        "Apoio ao estudo de aberturas e fechamentos",
+        "Disponível tanto na Web quanto em APK Android"
       ],
       "changelog": [
-        "Versão 2.0 com nova tela de foco diário",
-        "Exportação e importação rápida das rotinas",
-        "Correções de fuso horário nos lembretes"
+        "Baixe o Analisador.apk no celular e instale.",
+        "Build app-v0.1-build7 publicada no GitHub Releases."
       ],
       "highlights": [
-        { "title": "Linguagem natural", "subtitle": "Descreva a tarefa como você fala" },
-        { "title": "Foco de hoje", "subtitle": "Sem ruído, só o que importa agora" },
-        { "title": "Backup em JSON", "subtitle": "Seus dados sob seu controle" }
+        { "title": "100% gratuito", "subtitle": "Análise completa sem pagar assinatura" },
+        { "title": "Aberturas e finais", "subtitle": "Estude começos e fechamentos" },
+        { "title": "APK leve", "subtitle": "Instale no Android ou use no navegador" }
       ]
     },
     {
-      "id": "tutor-codigo",
-      "name": "Tutor Código",
-      "shortTag": "Estudo e dev",
-      "category": "Educação",
-      "icon": "assets/icons/tutor-codigo.png",
-      "accentColor": "#2563EB",
+      "id": "hub-ia",
+      "name": "Hub-ia",
+      "shortTag": "Central de apps",
+      "category": "Utilidades",
+      "icon": "assets/icons/hub-ia.png",
+      "accentColor": "#01875F",
       "developer": "davissribeiro",
-      "version": "1.1.0",
-      "size": "Web",
-      "platforms": ["Web", "Android"],
-      "updatedAt": "2026-11-28",
-      "isExample": true,
-      "githubRepo": "",
-      "apkUrl": "",
-      "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Explicações passo a passo de trechos de código, revisão de erros e exercícios práticos para aprender programando.",
-      "description": "Criado para quem está aprendendo ou prototipando com IA e quer entender de verdade como cada função funciona. Cole um trecho de código ou mensagem de erro e receba uma explicação simples com exemplos.",
+      "version": "1.0.0",
+      "size": "565 KB",
+      "platforms": ["Android", "Web"],
+      "updatedAt": "2026-12-27",
+      "githubRepo": "davissribeiro/hub-ia",
+      "apkUrl": "https://github.com/davissribeiro/hub-ia/releases/download/v1.0.0/Hub-IA.apk",
+      "releasesUrl": "https://github.com/davissribeiro/hub-ia/releases/tag/v1.0.0",
+      "websiteUrl": "https://davissribeiro.github.io/hub-ia/",
+      "summary": "Hub de projetos criados em IA.",
+      "description": "Central inspirada na Google Play Store reunindo todos os aplicativos e projetos desenvolvidos com IA, com sincronização automática de catálogo e releases direto do GitHub, além de download direto de APKs.",
       "features": [
-        "Explicação linha a linha em português claro",
-        "Diagnóstico didático de erros de terminal",
-        "Desafios curtos de fixação por nível",
-        "Suporte a JS, Python, HTML/CSS e Kotlin"
+        "Grade limpa estilo Google Play com modo claro e escuro",
+        "Sincronização automática do catálogo e das Releases do GitHub",
+        "Botão direto para baixar APKs e abrir sites",
+        "App Android WebView leve com DownloadManager nativo"
       ],
       "changelog": [
-        "Adicionados exercícios práticos de JavaScript",
-        "Formatação aprimorada para blocos de código no celular"
+        "Catálogo atualizado com todos os projetos reais",
+        "Botão direto de download do APK na página inicial do site",
+        "Integração com planilha do Google Sheets para manter os apps"
       ],
       "highlights": [
-        { "title": "Passo a passo", "subtitle": "Entenda a lógica sem jargões difíceis" },
-        { "title": "Debug guiado", "subtitle": "Explica a causa antes da correção" },
-        { "title": "Prática rápida", "subtitle": "Mini desafios para fixar o conceito" }
+        { "title": "Estilo Google Play", "subtitle": "Organizado, limpo e rápido" },
+        { "title": "Sync automático", "subtitle": "Versões e APKs direto do GitHub" },
+        { "title": "Web + APK", "subtitle": "Acesso prático em qualquer aparelho" }
       ]
     },
     {
-      "id": "paleta-criativa",
-      "name": "Paleta Criativa",
-      "shortTag": "Cores e visual",
-      "category": "Criativo",
-      "icon": "assets/icons/paleta-criativa.png",
-      "accentColor": "#E11D48",
+      "id": "orquestrador",
+      "name": "Orquestrador",
+      "shortTag": "Projetos e IAs",
+      "category": "Produtividade",
+      "icon": "assets/icons/orquestrador.png",
+      "accentColor": "#3B82F6",
       "developer": "davissribeiro",
-      "version": "1.0.3",
+      "version": "1.3",
       "size": "Web",
       "platforms": ["Web"],
-      "updatedAt": "2026-12-01",
-      "isExample": true,
+      "updatedAt": "2026-12-21",
+      "githubRepo": "davissribeiro/orquestrador",
+      "apkUrl": "",
+      "releasesUrl": "https://github.com/davissribeiro/orquestrador/releases",
+      "websiteUrl": "https://davissribeiro.github.io/orquestrador/",
+      "summary": "Gerenciador de projetos, com acompanhamento de etapas e sugestão de qual IA usar em cada uma.",
+      "description": "Orquestrador de modelos de inteligência artificial que ajuda a planejar projetos, acompanhar fases e dependências, e recomendar qual modelo de IA usar em cada etapa com base nos modelos que você cadastrou e na cota disponível.",
+      "features": [
+        "Planejamento de etapas, dependências e fases em paralelo",
+        "Sugestão inteligente de qual IA usar em cada etapa",
+        "Reavaliação de plano e comparação antes de substituir",
+        "Tudo calculado localmente no navegador, sem API externa",
+        "Exportação e backup em JSON / kits de etapa"
+      ],
+      "changelog": [
+        "v1.3: opção de Reavaliação do plano para refazer etapas",
+        "v1.2.2: aplicar sugestões de IA em várias etapas de uma vez",
+        "v1.2: plano específico por projeto e controle de cota por modelo",
+        "v1.0: sugestão de IA usando os modelos cadastrados em Meus modelos"
+      ],
+      "highlights": [
+        { "title": "Qual IA usar", "subtitle": "Sugestão certa para cada etapa" },
+        { "title": "Plano completo", "subtitle": "Fases, dependências e progresso" },
+        { "title": "100% local", "subtitle": "Dados salvos no navegador com backup" }
+      ]
+    },
+    {
+      "id": "painel-dificult",
+      "name": "Painel Dificult",
+      "shortTag": "Gestão corporativa",
+      "category": "Produtividade",
+      "icon": "assets/icons/painel-dificult.png",
+      "accentColor": "#0891B2",
+      "developer": "davissribeiro",
+      "version": "Demo",
+      "size": "Web",
+      "platforms": ["Web"],
+      "updatedAt": "2026-12-27",
       "githubRepo": "",
       "apkUrl": "",
       "releasesUrl": "",
-      "websiteUrl": "",
-      "summary": "Gere paletas harmoniosas, verifique contraste de acessibilidade e crie prompts visuais para ícones e interfaces.",
-      "description": "Escolha um clima ou descreva a ideia do seu app para receber combinações de cores prontas em CSS, prévia em tema claro e escuro, além de sugestões de tipografia e direção visual.",
+      "websiteUrl": "https://dificult-teste.pages.dev/dificult-hub",
+      "summary": "Painel de gestão de projetos corporativos, construído com dados fictícios para mostrar as diversas ferramentas.",
+      "description": "Demonstração interativa de um hub corporativo de gestão de projetos, estruturado com dados fictícios para apresentar indicadores, fluxos e ferramentas de acompanhamento de equipe.",
       "features": [
-        "Paletas harmônicas geradas por descrição",
-        "Checagem automática de contraste WCAG",
-        "Exportação direta em variáveis CSS",
-        "Construtor de prompts para ícones de app"
+        "Visão centralizada de projetos e ferramentas corporativas",
+        "Dados fictícios prontos para demonstração e testes",
+        "Acesso direto pela web sem instalação",
+        "Interface responsiva para desktop e celular"
       ],
       "changelog": [
-        "Cópia de tokens CSS com um toque",
-        "Prévia lado a lado em tema claro e escuro"
+        "Versão de demonstração publicada no Cloudflare Pages."
       ],
       "highlights": [
-        { "title": "Harmonia imediata", "subtitle": "Paletas prontas para claro e escuro" },
-        { "title": "Contraste real", "subtitle": "Validação de leitura em cada cor" },
-        { "title": "Pronto para CSS", "subtitle": "Copie variáveis em um toque" }
+        { "title": "Gestão corporativa", "subtitle": "Ferramentas reunidas em um só painel" },
+        { "title": "Ambiente demo", "subtitle": "Explore tudo com dados fictícios" },
+        { "title": "Acesso web", "subtitle": "Abra direto pelo link sem login" }
       ]
     }
   ]
