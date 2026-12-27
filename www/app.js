@@ -44,6 +44,8 @@
     hubSubtitle: document.getElementById("hubSubtitle"),
     syncStatus: document.getElementById("syncStatus"),
     syncStatusText: document.getElementById("syncStatusText"),
+    btnDownloadHubApk: document.getElementById("btnDownloadHubApk"),
+    btnDownloadHubApkLabel: document.getElementById("btnDownloadHubApkLabel"),
     demoNotice: document.getElementById("demoNotice"),
     categoryChips: document.getElementById("categoryChips"),
     appsGrid: document.getElementById("appsGrid"),
@@ -988,9 +990,45 @@
     return false;
   };
 
+  async function setupHubApkButton() {
+    if (!el.btnDownloadHubApk) return;
+    // Já está dentro do APK instalado — esconde o botão de download do próprio Hub
+    if (isAndroidApp()) {
+      el.btnDownloadHubApk.classList.add("hidden");
+      return;
+    }
+
+    el.btnDownloadHubApk.addEventListener("click", () => {
+      showToast("Baixando Hub-IA.apk...");
+    });
+
+    try {
+      const repo = state.catalog?.hub?.repository || "davissribeiro/hub-ia";
+      const rel = await fetchJsonWithTimeout(
+        `https://api.github.com/repos/${repo}/releases/latest`,
+        5000
+      );
+      if (rel && Array.isArray(rel.assets)) {
+        const apkAsset = rel.assets.find(
+          (a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk")
+        );
+        if (apkAsset && apkAsset.browser_download_url) {
+          el.btnDownloadHubApk.href = apkAsset.browser_download_url;
+        }
+      }
+      if (rel && rel.tag_name && el.btnDownloadHubApkLabel) {
+        const cleanTag = rel.tag_name.startsWith("v") ? rel.tag_name : `v${rel.tag_name}`;
+        el.btnDownloadHubApkLabel.textContent = `Baixar APK · ${cleanTag}`;
+      }
+    } catch {
+      // Mantém link direto padrão .../releases/latest/download/Hub-IA.apk
+    }
+  }
+
   function init() {
     applyTheme(getPreferredTheme());
     bindEvents();
+    setupHubApkButton();
     loadCatalog(false);
   }
 

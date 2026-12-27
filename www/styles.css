@@ -383,12 +383,25 @@ code {
   font-size: 14px;
 }
 
+.home-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-download-hub {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  gap: 6px;
+}
+
 .sync-status {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
   background: var(--surface);
   border: 1px solid var(--border-subtle);

@@ -2,6 +2,8 @@
 
 Um hub simples e limpo dos seus projetos de IA, inspirado na **Google Play Store**.
 
+- **Site ao vivo (GitHub Pages)**: https://davissribeiro.github.io/hub-ia/
+- **Download direto do APK**: https://github.com/davissribeiro/hub-ia/releases/latest/download/Hub-IA.apk (também disponível no botão **Baixar APK** direto no site!)
 - **Web App (`www/`)**: grade de aplicativos com ícone e nome, busca, filtros por categoria, tema claro/escuro e página completa de detalhes para cada app.
 - **APK Android WebView (`android/`)**: abre o Hub IA direto como aplicativo instalado no celular (sem precisar do navegador), com suporte nativo a download de APKs via `DownloadManager`, links externos, compartilhamento e botão voltar.
 - **Sincronização automática**: lê o arquivo `www/apps.json` direto do GitHub quando há internet (assim você adiciona apps novos **sem precisar reinstalar o APK**) e consulta automaticamente a **última release** e o **link direto do `.apk`** de qualquer app que tenha `githubRepo` configurado.
@@ -12,11 +14,12 @@ Um hub simples e limpo dos seus projetos de IA, inspirado na **Google Play Store
 
 ```text
 hub-ia/
+├── PROJETOS.md                # Tabela fácil para cadastrar/editar seus projetos direto no GitHub
 ├── www/                       # Interface web (fonte única da verdade)
 │   ├── index.html
 │   ├── styles.css
 │   ├── app.js
-│   ├── apps.json              # Catálogo dos seus apps (edite aqui!)
+│   ├── apps.json              # Catálogo dos seus apps
 │   ├── manifest.json
 │   └── assets/icons/          # Ícones dos apps
 ├── android/                   # Projeto Android WebView (leve, sem dependências extras)
@@ -27,7 +30,9 @@ hub-ia/
 
 ## Como adicionar ou editar um aplicativo
 
-Você pode editar `www/apps.json` manualmente no GitHub ou simplesmente **pedir no chat do Antigravity** (por exemplo: *"Adicione meu app X com o repositório davissribeiro/meu-app e o site https://..."*).
+O jeito mais fácil é preencher a tabela em **[`PROJETOS.md`](PROJETOS.md)** direto pelo GitHub (ícone de lápis ✏️) e depois pedir no chat do Antigravity para atualizar o hub. Ele lê a tabela direto do repositório!
+
+Você também pode editar `www/apps.json` manualmente no GitHub ou simplesmente **pedir no chat do Antigravity** (por exemplo: *"Adicione meu app X com o repositório davissribeiro/meu-app e o site https://..."*).
 
 Exemplo de entrada em `www/apps.json`:
 
