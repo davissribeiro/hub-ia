@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Hub IA — Central simples e organizada dos seus aplicativos e projetos de inteligência artificial, com download de APK, links de site e GitHub Releases." />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <title>Hub IA — Meus Aplicativos</title>
+  <link rel="icon" type="image/png" href="assets/icons/hub-ia.png" />
+  <link rel="apple-touch-icon" href="assets/icons/hub-ia.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left" id="topbarHomeBrand">
+        <button class="icon-btn back-btn hidden" id="btnBack" aria-label="Voltar para a lista">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <a href="#/" class="brand" id="brandLink" aria-label="Ir para o início do Hub IA">
+          <img src="assets/icons/hub-ia.png" alt="Hub IA" class="brand-icon" />
+          <span class="brand-name" id="brandName">Hub IA</span>
+        </a>
+        <span class="topbar-detail-title hidden" id="topbarDetailTitle"></span>
+      </div>
+
+      <div class="topbar-search-wrap" id="searchWrap">
+        <label class="search-field" for="searchInput">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Buscar apps de IA..." autocomplete="off" />
+          <button type="button" class="search-clear hidden" id="btnClearSearch" aria-label="Limpar busca">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </label>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnSync" title="Sincronizar catálogo e releases do GitHub" aria-label="Sincronizar catálogo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnShareTop" title="Compartilhar aplicativo" aria-label="Compartilhar aplicativo" style="display:none;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="Alternar modo claro/escuro" aria-label="Alternar tema">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-search-row" id="mobileSearchRow">
+      <label class="search-field" for="mobileSearchInput">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input type="search" id="mobileSearchInput" placeholder="Buscar apps de IA..." autocomplete="off" />
+        <button type="button" class="search-clear hidden" id="btnClearMobileSearch" aria-label="Limpar busca">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </label>
+    </div>
+  </header>
+
+  <main class="main-container" id="mainContent">
+    <!-- Home View -->
+    <section id="homeView" class="view">
+      <div class="home-header">
+        <div class="home-heading-group">
+          <h1 class="home-title" id="hubTitle">Meus Apps de IA</h1>
+          <p class="home-subtitle" id="hubSubtitle">Toque em um app para ver detalhes, site, releases ou baixar o APK.</p>
+        </div>
+        <div class="sync-status" id="syncStatus" aria-live="polite">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Carregando...</span>
+        </div>
+      </div>
+
+      <div class="demo-notice hidden" id="demoNotice" role="note">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 16v-4M12 8h.01"></path>
+        </svg>
+        <span>Exibindo <strong>apps de exemplo</strong> para validar o visual. Quando quiser, substitua no arquivo <code>www/apps.json</code> ou peça aqui no chat.</span>
+      </div>
+
+      <nav class="chips-row" id="categoryChips" aria-label="Categorias"></nav>
+
+      <div class="apps-grid" id="appsGrid" role="list"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+        </div>
+        <h2>Nenhum app encontrado</h2>
+        <p>Tente buscar por outro nome ou limpar o filtro de categoria.</p>
+        <button type="button" class="btn btn-secondary" id="btnResetFilters">Mostrar todos os apps</button>
+      </div>
+    </section>
+
+    <!-- Detail View -->
+    <section id="detailView" class="view hidden" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span id="footerCount">Hub IA</span>
+        <span class="footer-sep">•</span>
+        <span>Atualizado via <code>apps.json</code> + GitHub Releases</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/davissribeiro/hub-ia" id="footerRepoLink" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

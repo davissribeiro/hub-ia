@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.davissribeiro.hubia'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.davissribeiro.hubia"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ""
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Copia automaticamente a interface web de ../www para assets/www antes de cada build
+tasks.register('syncWebAssets', Copy) {
+    from '../../www'
+    into 'src/main/assets/www'
+}
+
+preBuild.dependsOn('syncWebAssets')
+
+dependencies {
+}

@@ -1,0 +1,998 @@
+/* ==========================================================================
+   Hub IA — Aplicação Web + Integração Android WebView + GitHub Releases Sync
+   ========================================================================== */
+
+(() => {
+  const REMOTE_CATALOG_URL =
+    "https://raw.githubusercontent.com/davissribeiro/hub-ia/main/www/apps.json";
+  const CACHE_KEY_CATALOG = "hub_ia_catalog_cache_v1";
+  const CACHE_KEY_RELEASES = "hub_ia_releases_cache_v1";
+  const CACHE_KEY_THEME = "hub_ia_theme_v1";
+  const RELEASE_TTL_MS = 30 * 60 * 1000; // 30 minutos
+
+  const state = {
+    catalog: null,
+    apps: [],
+    releases: loadJsonStorage(CACHE_KEY_RELEASES, {}),
+    activeCategory: "Todos",
+    searchQuery: "",
+    activeAppId: null,
+    sourceLabel: "Catálogo local",
+    isOffline: false,
+    syncing: false,
+  };
+
+  // DOM References
+  const el = {
+    topbar: document.getElementById("topbar"),
+    btnBack: document.getElementById("btnBack"),
+    brandLink: document.getElementById("brandLink"),
+    brandName: document.getElementById("brandName"),
+    topbarDetailTitle: document.getElementById("topbarDetailTitle"),
+    searchWrap: document.getElementById("searchWrap"),
+    mobileSearchRow: document.getElementById("mobileSearchRow"),
+    searchInput: document.getElementById("searchInput"),
+    mobileSearchInput: document.getElementById("mobileSearchInput"),
+    btnClearSearch: document.getElementById("btnClearSearch"),
+    btnClearMobileSearch: document.getElementById("btnClearMobileSearch"),
+    btnSync: document.getElementById("btnSync"),
+    btnShareTop: document.getElementById("btnShareTop"),
+    btnTheme: document.getElementById("btnTheme"),
+    homeView: document.getElementById("homeView"),
+    detailView: document.getElementById("detailView"),
+    hubTitle: document.getElementById("hubTitle"),
+    hubSubtitle: document.getElementById("hubSubtitle"),
+    syncStatus: document.getElementById("syncStatus"),
+    syncStatusText: document.getElementById("syncStatusText"),
+    demoNotice: document.getElementById("demoNotice"),
+    categoryChips: document.getElementById("categoryChips"),
+    appsGrid: document.getElementById("appsGrid"),
+    emptyState: document.getElementById("emptyState"),
+    btnResetFilters: document.getElementById("btnResetFilters"),
+    footerCount: document.getElementById("footerCount"),
+    footerRepoLink: document.getElementById("footerRepoLink"),
+    metaThemeColor: document.getElementById("metaThemeColor"),
+    toast: document.getElementById("toast"),
+  };
+
+  let toastTimer = null;
+
+  /* ------------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------------ */
+
+  function loadJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJsonStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    try {
+      const parsed = new URL(url, window.location.href);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+      return "";
+    } catch {
+      return "";
+    }
+  }
+
+  function formatDatePt(iso) {
+    if (!iso) return "—";
+    try {
+      const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return new Intl.DateTimeFormat("pt-BR", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(d);
+    } catch {
+      return iso;
+    }
+  }
+
+  function formatDateCompactPt(iso) {
+    if (!iso) return "—";
+    try {
+      const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const day = String(d.getDate()).padStart(2, "0");
+      const mon = new Intl.DateTimeFormat("pt-BR", { month: "short" })
+        .format(d)
+        .replace(".", "");
+      return `${day} ${mon}`;
+    } catch {
+      return iso;
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1) return `${mb.toFixed(1).replace(".", ",")} MB`;
+    const kb = Math.max(1, Math.round(bytes / 1024));
+    return `${kb} KB`;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = (hex || "#01875F").replace("#", "");
+    if (clean.length !== 6) return `rgba(1, 135, 95, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function showToast(message) {
+    el.toast.textContent = message;
+    el.toast.classList.add("visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.toast.classList.remove("visible");
+    }, 2900);
+  }
+
+  function isAndroidApp() {
+    return typeof window.AndroidBridge !== "undefined" && window.AndroidBridge !== null;
+  }
+
+  function openExternalLink(url) {
+    const valid = safeUrl(url);
+    if (!valid) return;
+    if (isAndroidApp() && typeof window.AndroidBridge.openExternal === "function") {
+      window.AndroidBridge.openExternal(valid);
+    } else {
+      window.open(valid, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  function downloadApkFile(url, appName, version) {
+    const valid = safeUrl(url);
+    if (!valid) return;
+    const cleanName = (appName || "app")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const cleanVer = (version || "latest").replace(/[^a-zA-Z0-9._-]/g, "");
+    const filename = `${cleanName}-${cleanVer}.apk`;
+
+    if (isAndroidApp() && typeof window.AndroidBridge.downloadApk === "function") {
+      window.AndroidBridge.downloadApk(valid, filename);
+      showToast("Iniciando download do APK...");
+    } else {
+      const a = document.createElement("a");
+      a.href = valid;
+      a.download = filename;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Download do APK iniciado");
+    }
+  }
+
+  async function shareCurrentApp(app) {
+    const shareUrl = app.websiteUrl || app.releasesUrl || app.apkUrl || window.location.href;
+    const text = `${app.name} — ${app.summary}`;
+    if (isAndroidApp() && typeof window.AndroidBridge.share === "function") {
+      window.AndroidBridge.share(app.name, text, shareUrl);
+      return;
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: app.name, text, url: shareUrl });
+        return;
+      } catch {
+        // User cancelled or unsupported
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${app.name}: ${shareUrl}`);
+      showToast("Link copiado para a área de transferência");
+    } catch {
+      showToast("Não foi possível copiar o link");
+    }
+  }
+
+  function renderMarkdownLite(md) {
+    if (!md) return "";
+    const lines = String(md).split(/\r?\n/);
+    const parts = [];
+    let inList = false;
+
+    const inlineFormat = (text) =>
+      escapeHtml(text)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (inList) {
+          parts.push("</ul>");
+          inList = false;
+        }
+        continue;
+      }
+      if (/^#{1,4}\s+/.test(line)) {
+        if (inList) {
+          parts.push("</ul>");
+          inList = false;
+        }
+        parts.push(`<h4>${inlineFormat(line.replace(/^#{1,4}\s+/, ""))}</h4>`);
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!inList) {
+          parts.push("<ul>");
+          inList = true;
+        }
+        parts.push(`<li>${inlineFormat(line.replace(/^[-*•]\s+/, ""))}</li>`);
+      } else {
+        if (inList) {
+          parts.push("</ul>");
+          inList = false;
+        }
+        parts.push(`<p>${inlineFormat(line)}</p>`);
+      }
+    }
+    if (inList) parts.push("</ul>");
+    return parts.join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Theme Management
+     ------------------------------------------------------------------------ */
+
+  function getPreferredTheme() {
+    const saved = localStorage.getItem(CACHE_KEY_THEME);
+    if (saved === "dark" || saved === "light") return saved;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    localStorage.setItem(CACHE_KEY_THEME, isDark ? "dark" : "light");
+    if (el.metaThemeColor) {
+      el.metaThemeColor.setAttribute("content", isDark ? "#131416" : "#FFFFFF");
+    }
+    if (isAndroidApp() && typeof window.AndroidBridge.setTheme === "function") {
+      try {
+        window.AndroidBridge.setTheme(isDark);
+      } catch {
+        // Ignore bridge mismatch
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Catalog Loading & GitHub Releases Sync
+     ------------------------------------------------------------------------ */
+
+  async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadLocalCatalog() {
+    try {
+      return await fetchJsonWithTimeout("./apps.json", 4000);
+    } catch {
+      return loadJsonStorage(CACHE_KEY_CATALOG, null);
+    }
+  }
+
+  async function loadCatalog(forceRemote = false) {
+    // 1. Carrega local imediatamente para abertura instantânea no WebView
+    if (!state.catalog) {
+      const local = await loadLocalCatalog();
+      if (local) {
+        applyCatalog(local, "Catálogo local");
+      }
+    }
+
+    // 2. Tenta atualizar remotamente direto do GitHub para refletir novos apps sem reinstalar o APK
+    const isHttpLocalhost =
+      location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const shouldTryRemote = forceRemote || !isHttpLocalhost;
+
+    if (shouldTryRemote) {
+      setSyncStatus("Sincronizando...", false, true);
+      try {
+        const remote = await fetchJsonWithTimeout(
+          forceRemote ? `${REMOTE_CATALOG_URL}?t=${Date.now()}` : REMOTE_CATALOG_URL,
+          6500
+        );
+        if (remote && Array.isArray(remote.apps)) {
+          saveJsonStorage(CACHE_KEY_CATALOG, remote);
+          applyCatalog(remote, "Sincronizado com GitHub");
+          state.isOffline = false;
+        }
+      } catch {
+        if (state.catalog) {
+          state.isOffline = true;
+          updateSyncLabel();
+        }
+      }
+    }
+
+    // 3. Sincroniza releases para apps que tenham "githubRepo" configurado
+    await syncGitHubReleases(forceRemote);
+  }
+
+  function applyCatalog(catalog, sourceLabel) {
+    state.catalog = catalog;
+    state.sourceLabel = sourceLabel;
+    state.apps = (catalog.apps || []).map((app) => mergeWithRelease(app));
+
+    const hub = catalog.hub || {};
+    if (hub.name) {
+      el.brandName.textContent = hub.name;
+      document.title = `${hub.name} — Meus Aplicativos`;
+    }
+    if (hub.subtitle) {
+      el.hubSubtitle.textContent = hub.subtitle;
+    }
+    if (hub.repository) {
+      el.footerRepoLink.href = `https://github.com/${hub.repository}`;
+    }
+
+    const hasExamples = state.apps.some((a) => a.isExample);
+    el.demoNotice.classList.toggle("hidden", !hasExamples);
+    el.footerCount.textContent = `${hub.name || "Hub IA"} · ${state.apps.length} ${
+      state.apps.length === 1 ? "app" : "apps"
+    }`;
+
+    renderCategoryChips();
+    renderCurrentRoute();
+    updateSyncLabel();
+  }
+
+  function mergeWithRelease(app) {
+    const merged = { ...app, syncedRelease: false };
+    const repo = (app.githubRepo || "").trim();
+    if (!repo) return merged;
+
+    const cached = state.releases[repo];
+    if (!cached || !cached.data) return merged;
+
+    const rel = cached.data;
+    merged.syncedRelease = true;
+    merged.version = rel.tag_name ? rel.tag_name.replace(/^v/i, "") : merged.version;
+    merged.releasesUrl = rel.html_url || `https://github.com/${repo}/releases`;
+    if (rel.published_at) merged.updatedAt = rel.published_at;
+    if (rel.body && rel.body.trim()) merged.releaseNotesMarkdown = rel.body;
+
+    // Encontra o primeiro asset .apk na release
+    if (Array.isArray(rel.assets)) {
+      const apkAsset = rel.assets.find(
+        (asset) =>
+          typeof asset.name === "string" && asset.name.toLowerCase().endsWith(".apk")
+      );
+      if (apkAsset && apkAsset.browser_download_url) {
+        merged.apkUrl = apkAsset.browser_download_url;
+        merged.apkName = apkAsset.name;
+        if (apkAsset.size) merged.size = formatBytes(apkAsset.size);
+      }
+    }
+
+    return merged;
+  }
+
+  async function syncGitHubReleases(force = false) {
+    const repos = [
+      ...new Set(
+        (state.catalog?.apps || [])
+          .map((a) => (a.githubRepo || "").trim())
+          .filter((r) => /^[^/\s]+\/[^/\s]+$/.test(r))
+      ),
+    ];
+
+    if (repos.length === 0) {
+      setSyncStatus(
+        `${state.apps.length} ${state.apps.length === 1 ? "app" : "apps"} · ${state.sourceLabel}`,
+        state.isOffline,
+        false
+      );
+      return;
+    }
+
+    state.syncing = true;
+    el.btnSync.classList.add("spinning");
+    setSyncStatus("Verificando releases...", false, true);
+
+    const now = Date.now();
+    let updatedCount = 0;
+
+    await Promise.all(
+      repos.map(async (repo) => {
+        const cached = state.releases[repo];
+        if (!force && cached && now - cached.fetchedAt < RELEASE_TTL_MS) {
+          return;
+        }
+        try {
+          const data = await fetchJsonWithTimeout(
+            `https://api.github.com/repos/${repo}/releases/latest`,
+            6500
+          );
+          state.releases[repo] = { fetchedAt: now, data };
+          updatedCount++;
+        } catch {
+          // Mantém cache ou dados estáticos do apps.json sem quebrar a interface
+        }
+      })
+    );
+
+    saveJsonStorage(CACHE_KEY_RELEASES, state.releases);
+    state.apps = (state.catalog?.apps || []).map((app) => mergeWithRelease(app));
+    state.syncing = false;
+    el.btnSync.classList.remove("spinning");
+    updateSyncLabel();
+    renderCurrentRoute();
+
+    if (force && updatedCount > 0) {
+      showToast(`${updatedCount} ${updatedCount === 1 ? "release atualizada" : "releases atualizadas"}`);
+    }
+  }
+
+  function setSyncStatus(text, isOffline, isSyncing) {
+    el.syncStatusText.textContent = text;
+    el.syncStatus.classList.toggle("offline", Boolean(isOffline));
+    el.syncStatus.classList.toggle("syncing", Boolean(isSyncing));
+  }
+
+  function updateSyncLabel() {
+    const syncedCount = state.apps.filter((a) => a.syncedRelease).length;
+    const baseCount = `${state.apps.length} ${state.apps.length === 1 ? "app" : "apps"}`;
+    if (syncedCount > 0) {
+      setSyncStatus(`${baseCount} · ${syncedCount} sync GitHub`, state.isOffline, false);
+    } else if (state.isOffline) {
+      setSyncStatus(`${baseCount} · Modo local`, true, false);
+    } else {
+      setSyncStatus(`${baseCount} · ${state.sourceLabel}`, false, false);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Rendering: Home View
+     ------------------------------------------------------------------------ */
+
+  function getCategories() {
+    if (state.catalog && Array.isArray(state.catalog.categories) && state.catalog.categories.length) {
+      return state.catalog.categories;
+    }
+    const unique = new Set(state.apps.map((a) => a.category).filter(Boolean));
+    return ["Todos", ...unique];
+  }
+
+  function renderCategoryChips() {
+    const cats = getCategories();
+    el.categoryChips.innerHTML = cats
+      .map(
+        (cat) => `
+          <button
+            type="button"
+            class="chip ${cat === state.activeCategory ? "active" : ""}"
+            data-category="${escapeHtml(cat)}"
+          >${escapeHtml(cat)}</button>
+        `
+      )
+      .join("");
+  }
+
+  function getFilteredApps() {
+    const q = state.searchQuery.trim().toLowerCase();
+    return state.apps.filter((app) => {
+      const catOk =
+        state.activeCategory === "Todos" || app.category === state.activeCategory;
+      if (!catOk) return false;
+      if (!q) return true;
+      const hay = `${app.name} ${app.shortTag || ""} ${app.category || ""} ${app.summary || ""}`
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderAppsGrid() {
+    const apps = getFilteredApps();
+    if (apps.length === 0) {
+      el.appsGrid.innerHTML = "";
+      el.emptyState.classList.remove("hidden");
+      return;
+    }
+
+    el.emptyState.classList.add("hidden");
+    el.appsGrid.innerHTML = apps
+      .map((app) => {
+        const hasApk = Boolean(safeUrl(app.apkUrl));
+        const versionBadge = app.version ? `v${escapeHtml(app.version)}` : escapeHtml(app.category || "");
+        const meta = app.shortTag || versionBadge;
+        return `
+          <a
+            href="#/app/${encodeURIComponent(app.id)}"
+            class="app-tile"
+            role="listitem"
+            data-app-id="${escapeHtml(app.id)}"
+            aria-label="Abrir detalhes de ${escapeHtml(app.name)}"
+          >
+            <div class="app-tile-icon-wrap">
+              <img
+                src="${escapeHtml(app.icon)}"
+                alt="${escapeHtml(app.name)}"
+                class="app-tile-icon"
+                loading="lazy"
+              />
+              ${
+                hasApk
+                  ? `<span class="tile-badge-dot" title="APK disponível">
+                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14"></path>
+                        <path d="m19 12-7 7-7-7"></path>
+                      </svg>
+                    </span>`
+                  : ""
+              }
+            </div>
+            <span class="app-tile-name">${escapeHtml(app.name)}</span>
+            <span class="app-tile-meta">${escapeHtml(meta)}</span>
+          </a>
+        `;
+      })
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Rendering: Detail View
+     ------------------------------------------------------------------------ */
+
+  function renderDetailView(appId) {
+    const app = state.apps.find((a) => a.id === appId);
+    if (!app) {
+      location.hash = "#/";
+      return;
+    }
+
+    state.activeAppId = app.id;
+    el.homeView.classList.add("hidden");
+    el.detailView.classList.remove("hidden");
+
+    // Topbar adapts to detail view
+    el.btnBack.classList.remove("hidden");
+    el.brandLink.classList.add("hidden");
+    el.topbarDetailTitle.textContent = app.name;
+    el.topbarDetailTitle.classList.remove("hidden");
+    el.searchWrap.classList.add("hidden");
+    el.mobileSearchRow.classList.add("hidden");
+    el.btnShareTop.style.display = "inline-flex";
+    el.btnSync.style.display = "none";
+
+    const apkUrl = safeUrl(app.apkUrl);
+    const websiteUrl = safeUrl(app.websiteUrl);
+    const releasesUrl =
+      safeUrl(app.releasesUrl) ||
+      (app.githubRepo ? `https://github.com/${app.githubRepo}/releases` : "");
+    const repoUrl = app.githubRepo ? `https://github.com/${app.githubRepo}` : "";
+
+    const accent = app.accentColor || "#01875F";
+    const tint = hexToRgba(accent, 0.14);
+
+    const platformsLabel = Array.isArray(app.platforms) && app.platforms.length
+      ? app.platforms.join(" · ")
+      : "Web";
+
+    const highlights = Array.isArray(app.highlights) ? app.highlights : [];
+    const features = Array.isArray(app.features) ? app.features : [];
+    const changelogHtml = app.releaseNotesMarkdown
+      ? renderMarkdownLite(app.releaseNotesMarkdown)
+      : Array.isArray(app.changelog) && app.changelog.length
+      ? `<ul>${app.changelog.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+      : `<p>Sem notas de versão registradas.</p>`;
+
+    const otherApps = state.apps.filter((a) => a.id !== app.id).slice(0, 6);
+
+    el.detailView.innerHTML = `
+      <div class="detail-wrap">
+        <div class="detail-hero">
+          <img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" class="detail-icon" />
+          <div class="detail-hero-info">
+            <h1 class="detail-title">${escapeHtml(app.name)}</h1>
+            <div class="detail-dev">${escapeHtml(app.developer || "davissribeiro")}</div>
+            <div class="detail-tags">
+              <span class="pill">${escapeHtml(app.category || "IA")}</span>
+              ${
+                app.syncedRelease
+                  ? `<span class="pill pill-sync">GitHub Sync</span>`
+                  : ""
+              }
+              ${
+                app.isExample
+                  ? `<span class="pill pill-example">Exemplo</span>`
+                  : ""
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-item">
+            <div class="metric-value">v${escapeHtml(app.version || "1.0")}</div>
+            <div class="metric-label">Versão</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">${escapeHtml(app.size || "Web")}</div>
+            <div class="metric-label">Tamanho</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">${escapeHtml(platformsLabel)}</div>
+            <div class="metric-label">Plataforma</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">${escapeHtml(formatDateCompactPt(app.updatedAt))}</div>
+            <div class="metric-label">Atualizado</div>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button
+            type="button"
+            class="btn btn-primary ${apkUrl ? "" : "is-placeholder"}"
+            id="btnDownloadApk"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            ${apkUrl ? "Baixar APK" : "APK (configurar link)"}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-secondary ${websiteUrl ? "" : "is-placeholder"}"
+            id="btnOpenWebsite"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            ${websiteUrl ? "Abrir site" : "Site (configurar link)"}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-ghost ${releasesUrl ? "" : "is-placeholder"}"
+            id="btnOpenReleases"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            Releases
+          </button>
+        </div>
+
+        ${
+          repoUrl
+            ? `<div class="detail-secondary-links">
+                <button type="button" class="btn btn-ghost" id="btnOpenRepo">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                  </svg>
+                  Código no GitHub
+                </button>
+              </div>`
+            : `<div style="height: 12px;"></div>`
+        }
+
+        ${
+          highlights.length
+            ? `<div class="preview-carousel" aria-label="Destaques do aplicativo">
+                ${highlights
+                  .map(
+                    (h, idx) => `
+                      <div class="preview-card" style="--card-tint: ${tint}; --card-accent: ${escapeHtml(accent)};">
+                        <span class="preview-card-index">Destaque 0${idx + 1}</span>
+                        <div>
+                          <h3>${escapeHtml(h.title)}</h3>
+                          <p>${escapeHtml(h.subtitle)}</p>
+                        </div>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+
+        <div class="detail-section">
+          <h2 class="section-title">Sobre este app</h2>
+          <p class="detail-summary">${escapeHtml(app.summary)}</p>
+          ${
+            app.description
+              ? `<p class="detail-description">${escapeHtml(app.description)}</p>`
+              : ""
+          }
+          ${
+            features.length
+              ? `<ul class="feature-list">
+                  ${features
+                    .map(
+                      (feat) => `
+                        <li>
+                          <span class="feature-check">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                              <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                          </span>
+                          <span>${escapeHtml(feat)}</span>
+                        </li>
+                      `
+                    )
+                    .join("")}
+                </ul>`
+              : ""
+          }
+        </div>
+
+        <div class="detail-section">
+          <h2 class="section-title">
+            <span>Novidades</span>
+            <span class="pill">v${escapeHtml(app.version || "1.0")}</span>
+          </h2>
+          <div class="release-notes">${changelogHtml}</div>
+        </div>
+
+        <div class="detail-section">
+          <h2 class="section-title">Informações</h2>
+          <div class="info-grid">
+            <div class="info-row">
+              <span class="info-label">Versão</span>
+              <span class="info-value">${escapeHtml(app.version || "—")}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Categoria</span>
+              <span class="info-value">${escapeHtml(app.category || "—")}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Atualizado em</span>
+              <span class="info-value">${escapeHtml(formatDatePt(app.updatedAt))}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Repositório</span>
+              <span class="info-value">${
+                app.githubRepo
+                  ? escapeHtml(app.githubRepo)
+                  : "Configurar em apps.json"
+              }</span>
+            </div>
+            ${
+              apkUrl
+                ? `<div class="info-row" style="grid-column: 1 / -1;">
+                    <span class="info-label">Link direto APK</span>
+                    <span class="info-value">
+                      <button type="button" class="copy-mini" id="btnCopyApkUrl">Copiar link</button>
+                    </span>
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+
+        ${
+          otherApps.length
+            ? `<div class="detail-section">
+                <h2 class="section-title">Mais no Hub IA</h2>
+                <div class="more-apps-row">
+                  ${otherApps
+                    .map(
+                      (item) => `
+                        <a href="#/app/${encodeURIComponent(item.id)}" class="more-app-card">
+                          <img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+                          <span>${escapeHtml(item.name)}</span>
+                        </a>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
+      </div>
+    `;
+
+    // Attach detail button handlers
+    document.getElementById("btnDownloadApk")?.addEventListener("click", () => {
+      if (!apkUrl) {
+        showToast("Adicione 'apkUrl' ou 'githubRepo' em www/apps.json");
+        return;
+      }
+      downloadApkFile(apkUrl, app.name, app.version);
+    });
+
+    document.getElementById("btnOpenWebsite")?.addEventListener("click", () => {
+      if (!websiteUrl) {
+        showToast("Adicione 'websiteUrl' para este app em www/apps.json");
+        return;
+      }
+      openExternalLink(websiteUrl);
+    });
+
+    document.getElementById("btnOpenReleases")?.addEventListener("click", () => {
+      if (!releasesUrl) {
+        showToast("Adicione 'releasesUrl' ou 'githubRepo' em www/apps.json");
+        return;
+      }
+      openExternalLink(releasesUrl);
+    });
+
+    document.getElementById("btnOpenRepo")?.addEventListener("click", () => {
+      if (repoUrl) openExternalLink(repoUrl);
+    });
+
+    document.getElementById("btnCopyApkUrl")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(apkUrl);
+        showToast("Link direto do APK copiado");
+      } catch {
+        showToast("Não foi possível copiar o link");
+      }
+    });
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderHomeView() {
+    state.activeAppId = null;
+    el.detailView.classList.add("hidden");
+    el.homeView.classList.remove("hidden");
+
+    el.btnBack.classList.add("hidden");
+    el.brandLink.classList.remove("hidden");
+    el.topbarDetailTitle.classList.add("hidden");
+    el.searchWrap.style.display = "";
+    el.searchWrap.classList.remove("hidden");
+    el.mobileSearchRow.classList.remove("hidden");
+    el.btnShareTop.style.display = "none";
+    el.btnSync.style.display = "inline-flex";
+
+    renderAppsGrid();
+  }
+
+  /* ------------------------------------------------------------------------
+     Routing
+     ------------------------------------------------------------------------ */
+
+  function renderCurrentRoute() {
+    const hash = location.hash || "#/";
+    const match = hash.match(/^#\/app\/(.+)$/);
+    if (match) {
+      const appId = decodeURIComponent(match[1]);
+      renderDetailView(appId);
+    } else {
+      renderHomeView();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Events & Init
+     ------------------------------------------------------------------------ */
+
+  function syncSearchInputs(value) {
+    state.searchQuery = value;
+    if (el.searchInput.value !== value) el.searchInput.value = value;
+    if (el.mobileSearchInput.value !== value) el.mobileSearchInput.value = value;
+    const hasVal = value.length > 0;
+    el.btnClearSearch.classList.toggle("hidden", !hasVal);
+    el.btnClearMobileSearch.classList.toggle("hidden", !hasVal);
+    renderAppsGrid();
+  }
+
+  function bindEvents() {
+    window.addEventListener("hashchange", renderCurrentRoute);
+    window.addEventListener("scroll", () => {
+      el.topbar.classList.toggle("scrolled", window.scrollY > 4);
+    });
+
+    el.btnBack.addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        location.hash = "#/";
+      }
+    });
+
+    el.btnTheme.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    el.btnSync.addEventListener("click", () => {
+      if (!state.syncing) loadCatalog(true);
+    });
+
+    el.btnShareTop.addEventListener("click", () => {
+      const app = state.apps.find((a) => a.id === state.activeAppId);
+      if (app) shareCurrentApp(app);
+    });
+
+    el.categoryChips.addEventListener("click", (ev) => {
+      const chip = ev.target.closest(".chip");
+      if (!chip) return;
+      state.activeCategory = chip.dataset.category || "Todos";
+      renderCategoryChips();
+      renderAppsGrid();
+    });
+
+    el.searchInput.addEventListener("input", (ev) => syncSearchInputs(ev.target.value));
+    el.mobileSearchInput.addEventListener("input", (ev) => syncSearchInputs(ev.target.value));
+
+    el.btnClearSearch.addEventListener("click", () => {
+      syncSearchInputs("");
+      el.searchInput.focus();
+    });
+    el.btnClearMobileSearch.addEventListener("click", () => {
+      syncSearchInputs("");
+      el.mobileSearchInput.focus();
+    });
+
+    el.btnResetFilters.addEventListener("click", () => {
+      state.activeCategory = "Todos";
+      syncSearchInputs("");
+      renderCategoryChips();
+      renderAppsGrid();
+    });
+  }
+
+  // Expose tiny helper for Android back button if needed
+  window.hubGoBack = () => {
+    if (state.activeAppId) {
+      location.hash = "#/";
+      return true;
+    }
+    return false;
+  };
+
+  function init() {
+    applyTheme(getPreferredTheme());
+    bindEvents();
+    loadCatalog(false);
+  }
+
+  init();
+})();

@@ -1,0 +1,232 @@
+{
+  "hub": {
+    "name": "Hub IA",
+    "subtitle": "Meus projetos e aplicativos de inteligência artificial",
+    "owner": "davissribeiro",
+    "repository": "davissribeiro/hub-ia",
+    "accent": "#01875F"
+  },
+  "categories": [
+    "Todos",
+    "Produtividade",
+    "Utilidades",
+    "Criativo",
+    "Educação",
+    "Automação"
+  ],
+  "apps": [
+    {
+      "id": "resumo-ia",
+      "name": "Resumo IA",
+      "shortTag": "PDF e notas",
+      "category": "Produtividade",
+      "icon": "assets/icons/resumo-ia.png",
+      "accentColor": "#1A73E8",
+      "developer": "davissribeiro",
+      "version": "1.4.0",
+      "size": "8,4 MB",
+      "platforms": ["Android", "Web"],
+      "updatedAt": "2026-12-18",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Transforme PDFs extensos, artigos e anotações de reunião em resumos objetivos com pontos-chave e lista de tarefas.",
+      "description": "O Resumo IA nasceu para acelerar a leitura no dia a dia. Envie um texto, cole um link ou selecione um documento para receber uma síntese clara, estruturada em tópicos acionáveis, além de perguntas rápidas para revisar o conteúdo.",
+      "features": [
+        "Resumo em 3 níveis: rápido, médio e detalhado",
+        "Extração automática de tarefas e datas citadas",
+        "Histórico salvo localmente para consulta offline",
+        "Exportação direta em texto limpo ou Markdown"
+      ],
+      "changelog": [
+        "Novo modo de leitura noturna com alto contraste",
+        "Melhoria na extração de tópicos em documentos longos",
+        "Ajustes de desempenho no WebView Android"
+      ],
+      "highlights": [
+        { "title": "Síntese em segundos", "subtitle": "Tópicos claros e diretos ao ponto" },
+        { "title": "Lista de ações", "subtitle": "Detecta pendências e próximos passos" },
+        { "title": "Pronto para offline", "subtitle": "Seus últimos resumos sempre à mão" }
+      ]
+    },
+    {
+      "id": "voz-studio",
+      "name": "Voz Studio",
+      "shortTag": "Áudio e texto",
+      "category": "Produtividade",
+      "icon": "assets/icons/voz-studio.png",
+      "accentColor": "#EA580C",
+      "developer": "davissribeiro",
+      "version": "1.2.1",
+      "size": "11,2 MB",
+      "platforms": ["Android", "Web"],
+      "updatedAt": "2026-12-12",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Grave áudios ou importe gravações para transcrever, revisar pontuação e organizar ideias por voz.",
+      "description": "Ideal para capturar ideias no trânsito ou transformar áudios longos em texto pronto para enviar. O Voz Studio limpa hesitações, separa falas em parágrafos e gera sugestões de título e resumo.",
+      "features": [
+        "Transcrição rápida otimizada para português",
+        "Correção automática de pontuação e parágrafos",
+        "Resumo de um clique para áudios longos",
+        "Cópia instantânea para WhatsApp ou notas"
+      ],
+      "changelog": [
+        "Suporte a importação de arquivos .m4a e .ogg",
+        "Redução no tempo de processamento inicial",
+        "Botão rápido para compartilhar apenas o resumo"
+      ],
+      "highlights": [
+        { "title": "Captura imediata", "subtitle": "Do microfone direto ao texto limpo" },
+        { "title": "Português natural", "subtitle": "Pontuação e quebras de linha fiéis" },
+        { "title": "Resumo inteligente", "subtitle": "Envie só o essencial em segundos" }
+      ]
+    },
+    {
+      "id": "lente-scan",
+      "name": "Lente Scan",
+      "shortTag": "OCR e visão",
+      "category": "Utilidades",
+      "icon": "assets/icons/lente-scan.png",
+      "accentColor": "#0D9488",
+      "developer": "davissribeiro",
+      "version": "0.9.5",
+      "size": "14,0 MB",
+      "platforms": ["Android"],
+      "updatedAt": "2026-12-05",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Aponte a câmera para recibos, quadros e livros para extrair texto editável, traduzir ou explicar o conteúdo.",
+      "description": "O Lente Scan combina leitura óptica de caracteres com compreensão visual para ajudar em tarefas rápidas: ler etiquetas em outro idioma, copiar dados de um comprovante ou entender um diagrama.",
+      "features": [
+        "Extração precisa de texto pela câmera ou galeria",
+        "Tradução contextual instantânea",
+        "Leitura automática de tabelas e recibos",
+        "Compartilhamento rápido do texto capturado"
+      ],
+      "changelog": [
+        "Melhoria no recorte automático de documentos",
+        "Detecção mais estável em ambientes com pouca luz"
+      ],
+      "highlights": [
+        { "title": "Scanner inteligente", "subtitle": "Texto editável a partir de qualquer foto" },
+        { "title": "Tradução na hora", "subtitle": "Entenda rótulos, placas e manuais" },
+        { "title": "Tabelas e notas", "subtitle": "Organiza valores em lista limpa" }
+      ]
+    },
+    {
+      "id": "rotina-bot",
+      "name": "Rotina Bot",
+      "shortTag": "Fluxos e alertas",
+      "category": "Automação",
+      "icon": "assets/icons/rotina-bot.png",
+      "accentColor": "#16A34A",
+      "developer": "davissribeiro",
+      "version": "2.0.0",
+      "size": "6,8 MB",
+      "platforms": ["Android", "Web"],
+      "updatedAt": "2026-12-21",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Assistente leve para montar rotinas diárias, checklists guiados e lembretes inteligentes por linguagem natural.",
+      "description": "Digite algo como 'me lembrar de revisar as finanças todo domingo às 18h' e o Rotina Bot organiza a recorrência, o checklist e o resumo semanal do que foi concluído.",
+      "features": [
+        "Criação de rotinas usando frases naturais",
+        "Checklists recorrentes para casa e trabalho",
+        "Visão enxuta apenas do foco de hoje",
+        "Backup simples em JSON"
+      ],
+      "changelog": [
+        "Versão 2.0 com nova tela de foco diário",
+        "Exportação e importação rápida das rotinas",
+        "Correções de fuso horário nos lembretes"
+      ],
+      "highlights": [
+        { "title": "Linguagem natural", "subtitle": "Descreva a tarefa como você fala" },
+        { "title": "Foco de hoje", "subtitle": "Sem ruído, só o que importa agora" },
+        { "title": "Backup em JSON", "subtitle": "Seus dados sob seu controle" }
+      ]
+    },
+    {
+      "id": "tutor-codigo",
+      "name": "Tutor Código",
+      "shortTag": "Estudo e dev",
+      "category": "Educação",
+      "icon": "assets/icons/tutor-codigo.png",
+      "accentColor": "#2563EB",
+      "developer": "davissribeiro",
+      "version": "1.1.0",
+      "size": "Web",
+      "platforms": ["Web", "Android"],
+      "updatedAt": "2026-11-28",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Explicações passo a passo de trechos de código, revisão de erros e exercícios práticos para aprender programando.",
+      "description": "Criado para quem está aprendendo ou prototipando com IA e quer entender de verdade como cada função funciona. Cole um trecho de código ou mensagem de erro e receba uma explicação simples com exemplos.",
+      "features": [
+        "Explicação linha a linha em português claro",
+        "Diagnóstico didático de erros de terminal",
+        "Desafios curtos de fixação por nível",
+        "Suporte a JS, Python, HTML/CSS e Kotlin"
+      ],
+      "changelog": [
+        "Adicionados exercícios práticos de JavaScript",
+        "Formatação aprimorada para blocos de código no celular"
+      ],
+      "highlights": [
+        { "title": "Passo a passo", "subtitle": "Entenda a lógica sem jargões difíceis" },
+        { "title": "Debug guiado", "subtitle": "Explica a causa antes da correção" },
+        { "title": "Prática rápida", "subtitle": "Mini desafios para fixar o conceito" }
+      ]
+    },
+    {
+      "id": "paleta-criativa",
+      "name": "Paleta Criativa",
+      "shortTag": "Cores e visual",
+      "category": "Criativo",
+      "icon": "assets/icons/paleta-criativa.png",
+      "accentColor": "#E11D48",
+      "developer": "davissribeiro",
+      "version": "1.0.3",
+      "size": "Web",
+      "platforms": ["Web"],
+      "updatedAt": "2026-12-01",
+      "isExample": true,
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Gere paletas harmoniosas, verifique contraste de acessibilidade e crie prompts visuais para ícones e interfaces.",
+      "description": "Escolha um clima ou descreva a ideia do seu app para receber combinações de cores prontas em CSS, prévia em tema claro e escuro, além de sugestões de tipografia e direção visual.",
+      "features": [
+        "Paletas harmônicas geradas por descrição",
+        "Checagem automática de contraste WCAG",
+        "Exportação direta em variáveis CSS",
+        "Construtor de prompts para ícones de app"
+      ],
+      "changelog": [
+        "Cópia de tokens CSS com um toque",
+        "Prévia lado a lado em tema claro e escuro"
+      ],
+      "highlights": [
+        { "title": "Harmonia imediata", "subtitle": "Paletas prontas para claro e escuro" },
+        { "title": "Contraste real", "subtitle": "Validação de leitura em cada cor" },
+        { "title": "Pronto para CSS", "subtitle": "Copie variáveis em um toque" }
+      ]
+    }
+  ]
+}
