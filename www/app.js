@@ -5,6 +5,8 @@
 (() => {
   const REMOTE_CATALOG_URL =
     "https://raw.githubusercontent.com/davissribeiro/hub-ia/main/www/apps.json";
+  const REMOTE_ASSETS_BASE =
+    "https://raw.githubusercontent.com/davissribeiro/hub-ia/main/www/";
   const CACHE_KEY_CATALOG = "hub_ia_catalog_cache_v1";
   const CACHE_KEY_RELEASES = "hub_ia_releases_cache_v1";
   const CACHE_KEY_THEME = "hub_ia_theme_v1";
@@ -564,6 +566,8 @@
                 alt="${escapeHtml(app.name)}"
                 class="app-tile-icon"
                 loading="lazy"
+                data-remote-icon="${escapeHtml(app.icon.startsWith("http") ? "" : REMOTE_ASSETS_BASE + app.icon)}"
+                onerror="if(this.dataset.remoteIcon){this.onerror=null;this.src=this.dataset.remoteIcon;}"
               />
               ${
                 hasApk
@@ -636,7 +640,13 @@
     el.detailView.innerHTML = `
       <div class="detail-wrap">
         <div class="detail-hero">
-          <img src="${escapeHtml(app.icon)}" alt="${escapeHtml(app.name)}" class="detail-icon" />
+          <img
+            src="${escapeHtml(app.icon)}"
+            alt="${escapeHtml(app.name)}"
+            class="detail-icon"
+            data-remote-icon="${escapeHtml(app.icon.startsWith("http") ? "" : REMOTE_ASSETS_BASE + app.icon)}"
+            onerror="if(this.dataset.remoteIcon){this.onerror=null;this.src=this.dataset.remoteIcon;}"
+          />
           <div class="detail-hero-info">
             <h1 class="detail-title">${escapeHtml(app.name)}</h1>
             <div class="detail-dev">${escapeHtml(app.developer || "davissribeiro")}</div>
