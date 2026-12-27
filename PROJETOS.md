@@ -1,7 +1,8 @@
 # Projetos do Hub IA
 
-Preencha a tabela abaixo diretamente aqui no GitHub (clique no ícone de lápis ✏️ **Edit this file** no topo direito).
-Quando terminar de preencher e salvar (**Commit changes**), é só me avisar no chat do Antigravity (ex.: *"Atualize o Hub IA com a tabela PROJETOS.md"*) que eu leio o arquivo direto do repositório, atualizo o `www/apps.json`, gero ícones se precisar e publico!
+> **Planilha oficial no Google Sheets:** [Hub IA — Projetos](https://docs.google.com/spreadsheets/d/17d_Z2pk4yKwn7oPvB3rnuJsIpK4_EJOGzG3F_F_aiDA/edit) (`ID: 17d_Z2pk4yKwn7oPvB3rnuJsIpK4_EJOGzG3F_F_aiDA`)
+>
+> Você pode preencher direto lá no Google Sheets (recomendado!) **ou** na tabela abaixo aqui no GitHub. Depois é só me avisar no chat do Antigravity (ex.: *"Atualize o Hub IA pela planilha"*) que eu leio os dados direto da fonte, atualizo o `www/apps.json`, gero ícones se precisar e publico!
 
 > **Dica:** Se você preencher a coluna **Repo GitHub**, o Hub IA puxa automaticamente a **última versão**, **data**, **notas da versão** e o **link direto do `.apk`** das Releases do repositório — não precisa preencher link de APK manualmente!
 

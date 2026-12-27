@@ -30,7 +30,7 @@ hub-ia/
 
 ## Como adicionar ou editar um aplicativo
 
-O jeito mais fácil é preencher a tabela em **[`PROJETOS.md`](PROJETOS.md)** direto pelo GitHub (ícone de lápis ✏️) e depois pedir no chat do Antigravity para atualizar o hub. Ele lê a tabela direto do repositório!
+O jeito mais fácil é preencher a planilha oficial **[Hub IA — Projetos (Google Sheets)](https://docs.google.com/spreadsheets/d/17d_Z2pk4yKwn7oPvB3rnuJsIpK4_EJOGzG3F_F_aiDA/edit)** (ou a tabela em **[`PROJETOS.md`](PROJETOS.md)** direto no GitHub) e depois pedir no chat do Antigravity: *"Atualize o Hub IA pela planilha"*.
 
 Você também pode editar `www/apps.json` manualmente no GitHub ou simplesmente **pedir no chat do Antigravity** (por exemplo: *"Adicione meu app X com o repositório davissribeiro/meu-app e o site https://..."*).
 
