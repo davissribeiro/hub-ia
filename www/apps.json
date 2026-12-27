@@ -1,25 +1,30 @@
 {
   "hub": {
-    "name": "Hub IA",
+    "name": "HubIA",
     "subtitle": "Meus projetos e aplicativos de inteligência artificial",
     "owner": "davissribeiro",
     "repository": "davissribeiro/hub-ia",
-    "accent": "#01875F"
+    "accent": "#0B6BD6"
   },
   "categories": [
     "Todos",
     "Utilidades",
-    "Produtividade"
+    "Produtividade",
+    "Gestão",
+    "Jogos",
+    "Financeiro"
   ],
   "apps": [
     {
       "id": "visor",
       "name": "Visor",
-      "shortTag": "Redes sem app",
+      "shortTag": "Posts sem app",
       "category": "Utilidades",
+      "author": "Davi Ribeiro",
+      "status": "Em testes",
       "icon": "assets/icons/visor.png",
       "accentColor": "#374151",
-      "developer": "davissribeiro",
+      "developer": "Davi Ribeiro",
       "version": "0.2-build1",
       "size": "16 KB",
       "platforms": ["Android", "Web"],
@@ -28,7 +33,7 @@
       "apkUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/download/v0.2-build1/Visor.apk",
       "releasesUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/tag/v0.2-build1",
       "websiteUrl": "https://davissribeiro.github.io/visualizador-de-rede-social/",
-      "summary": "Ver posts de redes sociais sem precisar de seus aplicativos nem da visualização limitada do navegador sem login.",
+      "summary": "Ver posts de redes sociais sem precisar dos aplicativos oficiais nem de login.",
       "description": "O Visor permite abrir e visualizar publicações de redes sociais diretamente pelo celular ou navegador, de forma leve e sem precisar manter vários aplicativos instalados ou enfrentar bloqueios de visualização.",
       "features": [
         "Acesso direto a posts sem precisar dos apps oficiais",
@@ -41,19 +46,21 @@
         "Build v0.2-build1 publicada no GitHub Releases."
       ],
       "highlights": [
-        { "title": "Sem precisar do app", "subtitle": "Veja posts sem instalar redes sociais" },
-        { "title": "Web + Android", "subtitle": "Use no navegador ou pelo APK leve" },
-        { "title": "Acesso rápido", "subtitle": "Visualização limpa e sem login" }
+        { "title": "Leitura sem login", "subtitle": "Abra publicações sem barreiras de conta" },
+        { "title": "Visualização limpa", "subtitle": "Foco no conteúdo, sem distrações" },
+        { "title": "Acesso instantâneo", "subtitle": "Cole o link e veja na hora" }
       ]
     },
     {
       "id": "figurinhas",
       "name": "Figurinhas",
-      "shortTag": "WhatsApp sem ads",
-      "category": "Utilidades",
+      "shortTag": "Sem anúncios",
+      "category": "Produtividade",
+      "author": "Davi Ribeiro",
+      "status": "Estável",
       "icon": "assets/icons/figurinhas.png",
       "accentColor": "#16A34A",
-      "developer": "davissribeiro",
+      "developer": "Davi Ribeiro",
       "version": "0.3",
       "size": "Android",
       "platforms": ["Android"],
@@ -80,18 +87,20 @@
       ],
       "highlights": [
         { "title": "Zero propagandas", "subtitle": "Crie figurinhas sem interrupções" },
-        { "title": "Figurinhas soltas", "subtitle": "Organize paradas e animadas fácil" },
-        { "title": "Importação rápida", "subtitle": "Suporte a .webp e links externos" }
+        { "title": "Figurinhas soltas", "subtitle": "Guarde paradas e animadas em um lugar" },
+        { "title": "Importação prática", "subtitle": "Aceita .webp e links externos" }
       ]
     },
     {
       "id": "analisador-xadrez",
       "name": "Analisador Xadrez",
-      "shortTag": "Análise gratuita",
-      "category": "Utilidades",
+      "shortTag": "Análise grátis",
+      "category": "Jogos",
+      "author": "Davi Ribeiro",
+      "status": "Estável",
       "icon": "assets/icons/analisador-xadrez.png",
       "accentColor": "#65A30D",
-      "developer": "davissribeiro",
+      "developer": "Davi Ribeiro",
       "version": "app-v0.1-build7",
       "size": "43 KB",
       "platforms": ["Android", "Web"],
@@ -100,7 +109,7 @@
       "apkUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/download/app-v0.1-build7/Analisador.apk",
       "releasesUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/tag/app-v0.1-build7",
       "websiteUrl": "https://davissribeiro.github.io/analisador-xadrez/",
-      "summary": "Análise de partidas de xadrez, no estilo chess.com, sem precisar pagar nada. Conta ainda com aberturas e fechamentos.",
+      "summary": "Análise gratuita de partidas de xadrez com aberturas e fechamentos.",
       "description": "Analise suas partidas de xadrez gratuitamente direto no navegador ou no celular via APK, com avaliação de lances, além de estudo de aberturas e fechamentos sem precisar de assinatura.",
       "features": [
         "Análise de partidas inspirada no chess.com",
@@ -113,54 +122,60 @@
         "Build app-v0.1-build7 publicada no GitHub Releases."
       ],
       "highlights": [
-        { "title": "100% gratuito", "subtitle": "Análise completa sem pagar assinatura" },
+        { "title": "Análise gratuita", "subtitle": "Avalie partidas sem pagar assinatura" },
         { "title": "Aberturas e finais", "subtitle": "Estude começos e fechamentos" },
-        { "title": "APK leve", "subtitle": "Instale no Android ou use no navegador" }
+        { "title": "Revisão de lances", "subtitle": "Identifique erros e melhorias rápido" }
       ]
     },
     {
       "id": "hub-ia",
-      "name": "Hub-ia",
+      "name": "HubIA",
       "shortTag": "Central de apps",
       "category": "Utilidades",
+      "author": "Davi Ribeiro",
+      "status": "Em desenvolvimento",
       "icon": "assets/icons/hub-ia.png",
-      "accentColor": "#01875F",
-      "developer": "davissribeiro",
-      "version": "1.0.1",
-      "size": "565 KB",
+      "accentColor": "#0B6BD6",
+      "developer": "Davi Ribeiro",
+      "version": "1.1.0",
+      "size": "354 KB",
       "platforms": ["Android", "Web"],
       "updatedAt": "2026-12-27",
       "githubRepo": "davissribeiro/hub-ia",
-      "apkUrl": "https://github.com/davissribeiro/hub-ia/releases/download/v1.0.1/Hub-IA.apk",
-      "releasesUrl": "https://github.com/davissribeiro/hub-ia/releases/tag/v1.0.1",
+      "apkUrl": "https://github.com/davissribeiro/hub-ia/releases/download/v1.1.0/Hub-IA.apk",
+      "releasesUrl": "https://github.com/davissribeiro/hub-ia/releases/tag/v1.1.0",
       "websiteUrl": "https://davissribeiro.github.io/hub-ia/",
-      "summary": "Hub de projetos criados em IA.",
-      "description": "Central inspirada na Google Play Store reunindo todos os aplicativos e projetos desenvolvidos com IA, com sincronização automática de catálogo e releases direto do GitHub, além de download direto de APKs.",
+      "summary": "Hub dos projetos e aplicativos criados com inteligência artificial.",
+      "description": "Central própria reunindo todos os aplicativos e projetos desenvolvidos com IA, com sincronização automática de catálogo e releases direto do GitHub, além de download direto de APKs e gestão simples via Google Sheets.",
       "features": [
-        "Grade limpa estilo Google Play com modo claro e escuro",
+        "Grade organizada com busca, categorias e modo claro/escuro",
         "Sincronização automática do catálogo e das Releases do GitHub",
-        "Botão direto para baixar APKs e abrir sites",
-        "App Android WebView leve com DownloadManager nativo"
+        "Download direto de APKs e abertura rápida dos sites",
+        "Catálogo conectado à planilha do Google Sheets"
       ],
       "changelog": [
-        "Catálogo atualizado com todos os projetos reais",
-        "Botão direto de download do APK na página inicial do site",
-        "Integração com planilha do Google Sheets para manter os apps"
+        "Nova identidade visual e logo oficial do HubIA",
+        "Botão discreto de download do APK direto no topo",
+        "Categorias reformuladas: Utilidades, Produtividade, Gestão, Jogos e Financeiro",
+        "Novos campos de Autor e Estado do projeto em cada app",
+        "Adicionado projeto Swing trade B3 (Em desenvolvimento)"
       ],
       "highlights": [
-        { "title": "Estilo Google Play", "subtitle": "Organizado, limpo e rápido" },
-        { "title": "Sync automático", "subtitle": "Versões e APKs direto do GitHub" },
-        { "title": "Web + APK", "subtitle": "Acesso prático em qualquer aparelho" }
+        { "title": "Tudo em um lugar", "subtitle": "Centralize seus projetos de IA" },
+        { "title": "Sync automático", "subtitle": "Versões e APKs sempre atualizados" },
+        { "title": "Edição simples", "subtitle": "Gerencie os apps pelo Google Sheets" }
       ]
     },
     {
       "id": "orquestrador",
       "name": "Orquestrador",
       "shortTag": "Projetos e IAs",
-      "category": "Produtividade",
+      "category": "Gestão",
+      "author": "Davi Ribeiro",
+      "status": "Em testes",
       "icon": "assets/icons/orquestrador.png",
       "accentColor": "#3B82F6",
-      "developer": "davissribeiro",
+      "developer": "Davi Ribeiro",
       "version": "1.3",
       "size": "Web",
       "platforms": ["Web"],
@@ -169,7 +184,7 @@
       "apkUrl": "",
       "releasesUrl": "https://github.com/davissribeiro/orquestrador/releases",
       "websiteUrl": "https://davissribeiro.github.io/orquestrador/",
-      "summary": "Gerenciador de projetos, com acompanhamento de etapas e sugestão de qual IA usar em cada uma.",
+      "summary": "Gerenciador de projetos com acompanhamento de etapas e sugestão de IA.",
       "description": "Orquestrador de modelos de inteligência artificial que ajuda a planejar projetos, acompanhar fases e dependências, e recomendar qual modelo de IA usar em cada etapa com base nos modelos que você cadastrou e na cota disponível.",
       "features": [
         "Planejamento de etapas, dependências e fases em paralelo",
@@ -187,17 +202,19 @@
       "highlights": [
         { "title": "Qual IA usar", "subtitle": "Sugestão certa para cada etapa" },
         { "title": "Plano completo", "subtitle": "Fases, dependências e progresso" },
-        { "title": "100% local", "subtitle": "Dados salvos no navegador com backup" }
+        { "title": "Privacidade local", "subtitle": "Dados salvos no navegador com backup" }
       ]
     },
     {
       "id": "painel-dificult",
       "name": "Painel Dificult",
-      "shortTag": "Gestão corporativa",
-      "category": "Produtividade",
+      "shortTag": "Gestão demo",
+      "category": "Gestão",
+      "author": "Davi Ribeiro",
+      "status": "Estável",
       "icon": "assets/icons/painel-dificult.png",
       "accentColor": "#0891B2",
-      "developer": "davissribeiro",
+      "developer": "Davi Ribeiro",
       "version": "Demo",
       "size": "Web",
       "platforms": ["Web"],
@@ -206,7 +223,7 @@
       "apkUrl": "",
       "releasesUrl": "",
       "websiteUrl": "https://dificult-teste.pages.dev/dificult-hub",
-      "summary": "Painel de gestão de projetos corporativos, construído com dados fictícios para mostrar as diversas ferramentas.",
+      "summary": "Painel corporativo de gestão de projetos com dados fictícios.",
       "description": "Demonstração interativa de um hub corporativo de gestão de projetos, estruturado com dados fictícios para apresentar indicadores, fluxos e ferramentas de acompanhamento de equipe.",
       "features": [
         "Visão centralizada de projetos e ferramentas corporativas",
@@ -218,9 +235,44 @@
         "Versão de demonstração publicada no Cloudflare Pages."
       ],
       "highlights": [
-        { "title": "Gestão corporativa", "subtitle": "Ferramentas reunidas em um só painel" },
+        { "title": "Visão integrada", "subtitle": "Indicadores e rotinas reunidos" },
         { "title": "Ambiente demo", "subtitle": "Explore tudo com dados fictícios" },
-        { "title": "Acesso web", "subtitle": "Abra direto pelo link sem login" }
+        { "title": "Pronto para equipe", "subtitle": "Fluxos claros de acompanhamento" }
+      ]
+    },
+    {
+      "id": "swing-trade-b3",
+      "name": "Swing trade B3",
+      "shortTag": "Estudo B3",
+      "category": "Financeiro",
+      "author": "Davi Ribeiro",
+      "status": "Em desenvolvimento",
+      "icon": "assets/icons/swing-trade-b3.png",
+      "accentColor": "#10B981",
+      "developer": "Davi Ribeiro",
+      "version": "Estudo",
+      "size": "Python",
+      "platforms": ["Python"],
+      "updatedAt": "2026-12-27",
+      "githubRepo": "",
+      "apkUrl": "",
+      "releasesUrl": "",
+      "websiteUrl": "",
+      "summary": "Estudo com scripts Python para identificar padrões de swing trade na B3.",
+      "description": "Projeto experimental em andamento voltado ao estudo de dados históricos da bolsa brasileira (B3) com apoio de IA. Atualmente roda localmente por meio de scripts Python para testar hipóteses e buscar padrões consistentes de swing trade — quando o modelo estiver validado, evoluirá para um aplicativo completo.",
+      "features": [
+        "Análise exploratória de ativos da B3 em Python",
+        "Pesquisa de padrões gráficos e estatísticos com apoio de IA",
+        "Execução local em ambiente de testes no computador",
+        "Base para futuro aplicativo quando o modelo for validado"
+      ],
+      "changelog": [
+        "Fase inicial de pesquisa, coleta de dados e validação dos scripts Python locais."
+      ],
+      "highlights": [
+        { "title": "Foco na B3", "subtitle": "Dados e ativos da bolsa brasileira" },
+        { "title": "Busca de padrões", "subtitle": "Testes estatísticos com apoio de IA" },
+        { "title": "Estudo em Python", "subtitle": "Validação local antes de virar app" }
       ]
     }
   ]

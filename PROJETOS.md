@@ -1,20 +1,20 @@
-# Projetos do Hub IA
+# Projetos do HubIA
 
 > **Planilha oficial no Google Sheets:** [Hub IA — Projetos](https://docs.google.com/spreadsheets/d/17d_Z2pk4yKwn7oPvB3rnuJsIpK4_EJOGzG3F_F_aiDA/edit) (`ID: 17d_Z2pk4yKwn7oPvB3rnuJsIpK4_EJOGzG3F_F_aiDA`)
 >
-> Você pode preencher direto lá no Google Sheets (recomendado!) **ou** na tabela abaixo aqui no GitHub. Depois é só me avisar no chat do Antigravity (ex.: *"Atualize o Hub IA pela planilha"*) que eu leio os dados direto da fonte, atualizo o `www/apps.json`, gero ícones se precisar e publico!
+> Você pode preencher direto lá no Google Sheets (recomendado!) **ou** na tabela abaixo aqui no GitHub. Depois é só me avisar no chat do Antigravity (ex.: *"Atualize o HubIA pela planilha"*) que eu leio os dados direto da fonte, atualizo o `www/apps.json`, gero ícones se precisar e publico!
 
-> **Dica:** Se você preencher a coluna **Repo GitHub**, o Hub IA puxa automaticamente a **última versão**, **data**, **notas da versão** e o **link direto do `.apk`** das Releases do repositório — não precisa preencher link de APK manualmente!
+> **Dica:** Se você preencher a coluna **Repo GitHub**, o HubIA puxa automaticamente a **última versão**, **data**, **notas da versão** e o **link direto do `.apk`** das Releases do repositório — não precisa preencher link de APK manualmente!
 
-| Nome | Categoria | Repo GitHub (`usuario/repo`) | Link do Site | Link direto APK (opcional) | Plataformas | Resumo curto | Estilo do ícone / cor (opcional) |
+| Nome | Categoria | Estado | Autor | Repo GitHub (`usuario/repo`) | Link do Site | Plataformas | Resumo curto |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| *Exemplo: Meu App IA* | *Produtividade* | *davissribeiro/meu-app* | *https://davissribeiro.github.io/meu-app/* | | *Android, Web* | *O que o app faz em 1 frase.* | *Verde esmeralda* |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
+| Visor | Utilidades | Em testes | Davi Ribeiro | davissribeiro/visualizador-de-rede-social | https://davissribeiro.github.io/visualizador-de-rede-social/ | Android, Web | Ver posts de redes sociais sem precisar dos aplicativos oficiais nem de login. |
+| Figurinhas | Produtividade | Estável | Davi Ribeiro | davissribeiro/figurinhas | | Android | Criar figurinhas para o WhatsApp sem propagandas. |
+| Analisador Xadrez | Jogos | Estável | Davi Ribeiro | davissribeiro/analisador-xadrez | https://davissribeiro.github.io/analisador-xadrez/ | Android, Web | Análise gratuita de partidas de xadrez com aberturas e fechamentos. |
+| HubIA | Utilidades | Em desenvolvimento | Davi Ribeiro | davissribeiro/hub-ia | https://davissribeiro.github.io/hub-ia/ | Android, Web | Hub dos projetos e aplicativos criados com IA. |
+| Orquestrador | Gestão | Em testes | Davi Ribeiro | davissribeiro/orquestrador | https://davissribeiro.github.io/orquestrador/ | Web | Gerenciador de projetos com acompanhamento de etapas e sugestão de IA. |
+| Painel Dificult | Gestão | Estável | Davi Ribeiro | | https://dificult-teste.pages.dev/dificult-hub | Web | Painel corporativo de gestão de projetos com dados fictícios. |
+| Swing trade B3 | Financeiro | Em desenvolvimento | Davi Ribeiro | | | Python | Estudo com scripts Python para identificar padrões de swing trade na B3. |
 
 ---
 

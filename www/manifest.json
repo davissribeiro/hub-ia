@@ -1,11 +1,11 @@
 {
-  "name": "Hub IA",
-  "short_name": "Hub IA",
+  "name": "HubIA",
+  "short_name": "HubIA",
   "description": "Central de aplicativos e projetos de inteligência artificial.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#01875F",
+  "theme_color": "#0B6BD6",
   "icons": [
     {
       "src": "assets/icons/hub-ia.png",

@@ -196,15 +196,9 @@
       window.AndroidBridge.downloadApk(valid, filename);
       showToast("Iniciando download do APK...");
     } else {
-      const a = document.createElement("a");
-      a.href = valid;
-      a.download = filename;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      showToast("Download do APK iniciado");
+      showToast("Iniciando download do APK...");
+      // Navegação direta evita aba/overlay em branco no Brave Android
+      window.location.assign(valid);
     }
   }
 
@@ -384,7 +378,7 @@
 
     const hasExamples = state.apps.some((a) => a.isExample);
     el.demoNotice.classList.toggle("hidden", !hasExamples);
-    el.footerCount.textContent = `${hub.name || "Hub IA"} · ${state.apps.length} ${
+    el.footerCount.textContent = `${hub.name || "HubIA"} · ${state.apps.length} ${
       state.apps.length === 1 ? "app" : "apps"
     }`;
 
@@ -606,6 +600,7 @@
     // Topbar adapts to detail view
     el.btnBack.classList.remove("hidden");
     el.brandLink.classList.add("hidden");
+    el.btnDownloadHubApk?.classList.add("hidden");
     el.topbarDetailTitle.textContent = app.name;
     el.topbarDetailTitle.classList.remove("hidden");
     el.searchWrap.classList.add("hidden");
@@ -618,14 +613,24 @@
     const releasesUrl =
       safeUrl(app.releasesUrl) ||
       (app.githubRepo ? `https://github.com/${app.githubRepo}/releases` : "");
-    const repoUrl = app.githubRepo ? `https://github.com/${app.githubRepo}` : "";
 
-    const accent = app.accentColor || "#01875F";
+    const accent = app.accentColor || "#0B6BD6";
     const tint = hexToRgba(accent, 0.14);
 
     const platformsLabel = Array.isArray(app.platforms) && app.platforms.length
       ? app.platforms.join(" · ")
       : "Web";
+
+    const author = app.author || app.developer || "Davi Ribeiro";
+    const statusText = app.status || "";
+    const statusClass =
+      statusText === "Estável"
+        ? "pill-status-stable"
+        : statusText === "Em testes"
+        ? "pill-status-beta"
+        : statusText === "Em desenvolvimento"
+        ? "pill-status-dev"
+        : "";
 
     const highlights = Array.isArray(app.highlights) ? app.highlights : [];
     const features = Array.isArray(app.features) ? app.features : [];
@@ -636,6 +641,7 @@
       : `<p>Sem notas de versão registradas.</p>`;
 
     const otherApps = state.apps.filter((a) => a.id !== app.id).slice(0, 6);
+    const hasAnyAction = Boolean(apkUrl || websiteUrl || releasesUrl);
 
     el.detailView.innerHTML = `
       <div class="detail-wrap">
@@ -649,9 +655,14 @@
           />
           <div class="detail-hero-info">
             <h1 class="detail-title">${escapeHtml(app.name)}</h1>
-            <div class="detail-dev">${escapeHtml(app.developer || "davissribeiro")}</div>
+            <div class="detail-dev">${escapeHtml(author)}</div>
             <div class="detail-tags">
               <span class="pill">${escapeHtml(app.category || "IA")}</span>
+              ${
+                statusText
+                  ? `<span class="pill ${statusClass}">${escapeHtml(statusText)}</span>`
+                  : ""
+              }
               ${
                 app.syncedRelease
                   ? `<span class="pill pill-sync">GitHub Sync</span>`
@@ -685,70 +696,66 @@
           </div>
         </div>
 
-        <div class="detail-actions">
-          ${
-            apkUrl
-              ? `<button type="button" class="btn btn-primary" id="btnDownloadApk">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                  </svg>
-                  Baixar APK
-                </button>`
-              : ""
-          }
+        ${
+          hasAnyAction
+            ? `<div class="detail-actions">
+                ${
+                  apkUrl
+                    ? `<button type="button" class="btn btn-primary" id="btnDownloadApk">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="7 10 12 15 17 10"></polyline>
+                          <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Baixar APK
+                      </button>`
+                    : ""
+                }
 
-          ${
-            websiteUrl
-              ? `<button type="button" class="btn ${apkUrl ? "btn-secondary" : "btn-primary"}" id="btnOpenWebsite">
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                  </svg>
-                  Abrir site
-                </button>`
-              : ""
-          }
+                ${
+                  websiteUrl
+                    ? `<button type="button" class="btn ${apkUrl ? "btn-secondary" : "btn-primary"}" id="btnOpenWebsite">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="2" y1="12" x2="22" y2="12"></line>
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        Abrir site
+                      </button>`
+                    : ""
+                }
 
-          ${
-            releasesUrl
-              ? `<button type="button" class="btn ${!apkUrl && !websiteUrl ? "btn-primary" : "btn-ghost"}" id="btnOpenReleases">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                  </svg>
-                  Releases
-                </button>`
-              : ""
-          }
-
-          ${
-            repoUrl
-              ? `<button type="button" class="btn btn-ghost" id="btnOpenRepo">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                  </svg>
-                  Código
-                </button>`
-              : ""
-          }
-        </div>
-        <div style="height: 10px;"></div>
+                ${
+                  releasesUrl
+                    ? `<button type="button" class="btn ${!apkUrl && !websiteUrl ? "btn-primary" : "btn-ghost"}" id="btnOpenReleases">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                          <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        Releases
+                      </button>`
+                    : ""
+                }
+              </div>
+              <div style="height: 10px;"></div>`
+            : `<div class="dev-only-note">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 16v-4M12 8h.01"></path>
+                </svg>
+                <span>Projeto em fase de estudo local (sem repositório ou APK público ainda).</span>
+              </div>`
+        }
 
         ${
           highlights.length
             ? `<div class="preview-carousel" aria-label="Destaques do aplicativo">
                 ${highlights
                   .map(
-                    (h, idx) => `
+                    (h) => `
                       <div class="preview-card" style="--card-tint: ${tint}; --card-accent: ${escapeHtml(accent)};">
-                        <span class="preview-card-index">Destaque 0${idx + 1}</span>
-                        <div>
-                          <h3>${escapeHtml(h.title)}</h3>
-                          <p>${escapeHtml(h.subtitle)}</p>
-                        </div>
+                        <h3>${escapeHtml(h.title)}</h3>
+                        <p>${escapeHtml(h.subtitle)}</p>
                       </div>
                     `
                   )
@@ -759,12 +766,7 @@
 
         <div class="detail-section">
           <h2 class="section-title">Sobre este app</h2>
-          <p class="detail-summary">${escapeHtml(app.summary)}</p>
-          ${
-            app.description
-              ? `<p class="detail-description">${escapeHtml(app.description)}</p>`
-              : ""
-          }
+          <p class="detail-description">${escapeHtml(app.description || app.summary || "")}</p>
           ${
             features.length
               ? `<ul class="feature-list">
@@ -799,6 +801,14 @@
           <h2 class="section-title">Informações</h2>
           <div class="info-grid">
             <div class="info-row">
+              <span class="info-label">Autor</span>
+              <span class="info-value">${escapeHtml(author)}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Estado do projeto</span>
+              <span class="info-value">${escapeHtml(statusText || "—")}</span>
+            </div>
+            <div class="info-row">
               <span class="info-label">Versão</span>
               <span class="info-value">${escapeHtml(app.version || "—")}</span>
             </div>
@@ -815,7 +825,7 @@
               <span class="info-value">${
                 app.githubRepo
                   ? escapeHtml(app.githubRepo)
-                  : "Privado / externo"
+                  : "Local / privado"
               }</span>
             </div>
             ${
@@ -834,13 +844,19 @@
         ${
           otherApps.length
             ? `<div class="detail-section">
-                <h2 class="section-title">Mais no Hub IA</h2>
+                <h2 class="section-title">Mais no HubIA</h2>
                 <div class="more-apps-row">
                   ${otherApps
                     .map(
                       (item) => `
                         <a href="#/app/${encodeURIComponent(item.id)}" class="more-app-card">
-                          <img src="${escapeHtml(item.icon)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+                          <img
+                            src="${escapeHtml(item.icon)}"
+                            alt="${escapeHtml(item.name)}"
+                            loading="lazy"
+                            data-remote-icon="${escapeHtml(item.icon.startsWith("http") ? "" : REMOTE_ASSETS_BASE + item.icon)}"
+                            onerror="if(this.dataset.remoteIcon){this.onerror=null;this.src=this.dataset.remoteIcon;}"
+                          />
                           <span>${escapeHtml(item.name)}</span>
                         </a>
                       `
@@ -855,31 +871,18 @@
 
     // Attach detail button handlers
     document.getElementById("btnDownloadApk")?.addEventListener("click", () => {
-      if (!apkUrl) {
-        showToast("Adicione 'apkUrl' ou 'githubRepo' em www/apps.json");
-        return;
-      }
+      if (!apkUrl) return;
       downloadApkFile(apkUrl, app.name, app.version);
     });
 
     document.getElementById("btnOpenWebsite")?.addEventListener("click", () => {
-      if (!websiteUrl) {
-        showToast("Adicione 'websiteUrl' para este app em www/apps.json");
-        return;
-      }
+      if (!websiteUrl) return;
       openExternalLink(websiteUrl);
     });
 
     document.getElementById("btnOpenReleases")?.addEventListener("click", () => {
-      if (!releasesUrl) {
-        showToast("Adicione 'releasesUrl' ou 'githubRepo' em www/apps.json");
-        return;
-      }
+      if (!releasesUrl) return;
       openExternalLink(releasesUrl);
-    });
-
-    document.getElementById("btnOpenRepo")?.addEventListener("click", () => {
-      if (repoUrl) openExternalLink(repoUrl);
     });
 
     document.getElementById("btnCopyApkUrl")?.addEventListener("click", async () => {
@@ -901,6 +904,9 @@
 
     el.btnBack.classList.add("hidden");
     el.brandLink.classList.remove("hidden");
+    if (!isAndroidApp()) {
+      el.btnDownloadHubApk?.classList.remove("hidden");
+    }
     el.topbarDetailTitle.classList.add("hidden");
     el.searchWrap.style.display = "";
     el.searchWrap.classList.remove("hidden");
@@ -1014,7 +1020,7 @@
     }
 
     el.btnDownloadHubApk.addEventListener("click", () => {
-      showToast("Baixando Hub-IA.apk...");
+      showToast("Iniciando download do HubIA APK...");
     });
 
     try {
@@ -1031,9 +1037,9 @@
           el.btnDownloadHubApk.href = apkAsset.browser_download_url;
         }
       }
-      if (rel && rel.tag_name && el.btnDownloadHubApkLabel) {
+      if (rel && rel.tag_name) {
         const cleanTag = rel.tag_name.startsWith("v") ? rel.tag_name : `v${rel.tag_name}`;
-        el.btnDownloadHubApkLabel.textContent = `Baixar APK · ${cleanTag}`;
+        el.btnDownloadHubApk.title = `Baixar aplicativo HubIA (${cleanTag})`;
       }
     } catch {
       // Mantém link direto padrão .../releases/latest/download/Hub-IA.apk
