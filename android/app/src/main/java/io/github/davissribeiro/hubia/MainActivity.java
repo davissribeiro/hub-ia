@@ -6,6 +6,8 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +24,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -77,6 +81,17 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(outState);
         if (webView != null) {
             webView.saveState(outState);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "if (window.hubOnResume) { window.hubOnResume(); }",
+                    null
+            );
         }
     }
 
@@ -257,6 +272,54 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String getInstalledAppInfoJson(String packageName) {
+        JSONObject result = new JSONObject();
+        try {
+            if (packageName == null || packageName.trim().isEmpty()) {
+                result.put("installed", false);
+                return result.toString();
+            }
+            String pkg = packageName.trim();
+            PackageManager pm = getPackageManager();
+            PackageInfo info = pm.getPackageInfo(pkg, 0);
+            result.put("installed", true);
+            result.put("packageName", pkg);
+            result.put("versionName", info.versionName != null ? info.versionName : "");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                result.put("versionCode", info.getLongVersionCode());
+            } else {
+                result.put("versionCode", info.versionCode);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            try {
+                result.put("installed", false);
+            } catch (Exception ignored) {
+            }
+        } catch (Exception e) {
+            try {
+                result.put("installed", false);
+            } catch (Exception ignored) {
+            }
+        }
+        return result.toString();
+    }
+
+    private boolean launchInstalledApp(String packageName) {
+        try {
+            if (packageName == null || packageName.trim().isEmpty()) return false;
+            PackageManager pm = getPackageManager();
+            Intent launchIntent = pm.getLaunchIntentForPackage(packageName.trim());
+            if (launchIntent == null) {
+                return false;
+            }
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(launchIntent);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public class AndroidBridge {
         private final MainActivity activity;
 
@@ -282,6 +345,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void share(String title, String text, String url) {
             activity.shareText(title, text, url);
+        }
+
+        @JavascriptInterface
+        public String getInstalledAppInfo(String packageName) {
+            return activity.getInstalledAppInfoJson(packageName);
+        }
+
+        @JavascriptInterface
+        public boolean openApp(String packageName) {
+            return activity.launchInstalledApp(packageName);
+        }
+
+        @JavascriptInterface
+        public String getSelfPackageName() {
+            return activity.getPackageName();
         }
     }
 }

@@ -170,6 +170,79 @@
     return typeof window.AndroidBridge !== "undefined" && window.AndroidBridge !== null;
   }
 
+  function getSelfPackageName() {
+    if (isAndroidApp() && typeof window.AndroidBridge.getSelfPackageName === "function") {
+      try {
+        return String(window.AndroidBridge.getSelfPackageName() || "").trim();
+      } catch {
+        return "";
+      }
+    }
+    return "";
+  }
+
+  function parseVersionParts(ver) {
+    if (!ver) return null;
+    const cleaned = String(ver).trim().replace(/^app-/i, "").replace(/^v/i, "");
+    const match = cleaned.match(/(\d+(?:\.\d+)*)/);
+    if (!match) return null;
+    return match[1].split(".").map((n) => parseInt(n, 10) || 0);
+  }
+
+  // Retorna -1 se a < b, 0 se igual, 1 se a > b, ou null se não comparável
+  function compareVersions(a, b) {
+    const pa = parseVersionParts(a);
+    const pb = parseVersionParts(b);
+    if (!pa || !pb) return null;
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const av = pa[i] ?? 0;
+      const bv = pb[i] ?? 0;
+      if (av < bv) return -1;
+      if (av > bv) return 1;
+    }
+    return 0;
+  }
+
+  function getAppInstallState(app) {
+    const pkg = (app && app.packageName ? String(app.packageName) : "").trim();
+    if (!pkg || !isAndroidApp() || typeof window.AndroidBridge.getInstalledAppInfo !== "function") {
+      return { checked: false, installed: false, outdated: false, versionName: "", isSelf: false };
+    }
+    try {
+      const raw = window.AndroidBridge.getInstalledAppInfo(pkg);
+      const info = raw ? JSON.parse(raw) : null;
+      if (!info || !info.installed) {
+        return { checked: true, installed: false, outdated: false, versionName: "", isSelf: false };
+      }
+      const installedVer = String(info.versionName || "").trim();
+      const hasApk = Boolean(safeUrl(app.apkUrl));
+      const cmp = compareVersions(installedVer, app.version);
+      const outdated = hasApk && cmp === -1;
+      const isSelf = pkg === getSelfPackageName();
+      return {
+        checked: true,
+        installed: true,
+        outdated,
+        versionName: installedVer,
+        versionCode: info.versionCode || 0,
+        isSelf,
+      };
+    } catch {
+      return { checked: false, installed: false, outdated: false, versionName: "", isSelf: false };
+    }
+  }
+
+  function openInstalledApp(packageName) {
+    if (!packageName || !isAndroidApp() || typeof window.AndroidBridge.openApp !== "function") {
+      return;
+    }
+    const ok = window.AndroidBridge.openApp(String(packageName).trim());
+    if (!ok) {
+      showToast("Não foi possível abrir o aplicativo");
+    }
+  }
+
   function openExternalLink(url) {
     const valid = safeUrl(url);
     if (!valid) return;
@@ -544,8 +617,31 @@
     el.appsGrid.innerHTML = apps
       .map((app) => {
         const hasApk = Boolean(safeUrl(app.apkUrl));
+        const installState = getAppInstallState(app);
         const versionBadge = app.version ? `v${escapeHtml(app.version)}` : escapeHtml(app.category || "");
         const meta = app.shortTag || versionBadge;
+        let badgeHtml = "";
+        if (installState.installed && installState.outdated) {
+          badgeHtml = `<span class="tile-badge-dot tile-badge-update" title="Atualização disponível">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5"></path>
+                <path d="m5 12 7-7 7 7"></path>
+              </svg>
+            </span>`;
+        } else if (installState.installed) {
+          badgeHtml = `<span class="tile-badge-dot tile-badge-installed" title="Instalado">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>`;
+        } else if (hasApk) {
+          badgeHtml = `<span class="tile-badge-dot" title="APK disponível">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"></path>
+                <path d="m19 12-7 7-7-7"></path>
+              </svg>
+            </span>`;
+        }
         return `
           <a
             href="#/app/${encodeURIComponent(app.id)}"
@@ -563,16 +659,7 @@
                 data-remote-icon="${escapeHtml(app.icon.startsWith("http") ? "" : REMOTE_ASSETS_BASE + app.icon)}"
                 onerror="if(this.dataset.remoteIcon){this.onerror=null;this.src=this.dataset.remoteIcon;}"
               />
-              ${
-                hasApk
-                  ? `<span class="tile-badge-dot" title="APK disponível">
-                      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 5v14"></path>
-                        <path d="m19 12-7 7-7-7"></path>
-                      </svg>
-                    </span>`
-                  : ""
-              }
+              ${badgeHtml}
             </div>
             <span class="app-tile-name">${escapeHtml(app.name)}</span>
             <span class="app-tile-meta">${escapeHtml(meta)}</span>
@@ -641,7 +728,18 @@
       : `<p>Sem notas de versão registradas.</p>`;
 
     const otherApps = state.apps.filter((a) => a.id !== app.id).slice(0, 6);
-    const hasAnyAction = Boolean(apkUrl || websiteUrl || releasesUrl);
+    const installState = getAppInstallState(app);
+    const canOpenInstalled = installState.installed && !installState.isSelf;
+    const showUpdateApk = Boolean(apkUrl && installState.installed && installState.outdated);
+    const showDownloadApk = Boolean(apkUrl && !installState.installed);
+    const hasAnyAction = Boolean(showDownloadApk || showUpdateApk || canOpenInstalled || websiteUrl || releasesUrl);
+
+    let primarySlot = "";
+    if (showUpdateApk) primarySlot = "update";
+    else if (canOpenInstalled) primarySlot = "open";
+    else if (showDownloadApk) primarySlot = "download";
+    else if (websiteUrl) primarySlot = "site";
+    else if (releasesUrl) primarySlot = "releases";
 
     el.detailView.innerHTML = `
       <div class="detail-wrap">
@@ -661,6 +759,13 @@
               ${
                 statusText
                   ? `<span class="pill ${statusClass}">${escapeHtml(statusText)}</span>`
+                  : ""
+              }
+              ${
+                installState.installed && installState.outdated
+                  ? `<span class="pill pill-status-beta">Atualização disponível</span>`
+                  : installState.installed
+                  ? `<span class="pill pill-status-stable">Instalado</span>`
                   : ""
               }
               ${
@@ -700,8 +805,34 @@
           hasAnyAction
             ? `<div class="detail-actions">
                 ${
-                  apkUrl
+                  showUpdateApk
                     ? `<button type="button" class="btn btn-primary" id="btnDownloadApk">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="17 8 12 3 7 8"></polyline>
+                          <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Atualizar
+                      </button>`
+                    : ""
+                }
+
+                ${
+                  canOpenInstalled
+                    ? `<button type="button" class="btn ${primarySlot === "open" ? "btn-primary" : "btn-secondary"}" id="btnOpenApp">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                          <polyline points="15 3 21 3 21 9"></polyline>
+                          <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        Abrir app
+                      </button>`
+                    : ""
+                }
+
+                ${
+                  showDownloadApk
+                    ? `<button type="button" class="btn ${primarySlot === "download" ? "btn-primary" : "btn-secondary"}" id="btnDownloadApk">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                           <polyline points="7 10 12 15 17 10"></polyline>
@@ -714,7 +845,7 @@
 
                 ${
                   websiteUrl
-                    ? `<button type="button" class="btn ${apkUrl ? "btn-secondary" : "btn-primary"}" id="btnOpenWebsite">
+                    ? `<button type="button" class="btn ${primarySlot === "site" ? "btn-primary" : showUpdateApk && canOpenInstalled ? "btn-ghost" : "btn-secondary"}" id="btnOpenWebsite">
                         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <circle cx="12" cy="12" r="10"></circle>
                           <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -727,7 +858,7 @@
 
                 ${
                   releasesUrl
-                    ? `<button type="button" class="btn ${!apkUrl && !websiteUrl ? "btn-primary" : "btn-ghost"}" id="btnOpenReleases">
+                    ? `<button type="button" class="btn ${primarySlot === "releases" ? "btn-primary" : "btn-ghost"}" id="btnOpenReleases">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                           <line x1="7" y1="7" x2="7.01" y2="7"></line>
@@ -812,6 +943,18 @@
               <span class="info-label">Versão</span>
               <span class="info-value">${escapeHtml(app.version || "—")}</span>
             </div>
+            ${
+              installState.installed
+                ? `<div class="info-row">
+                    <span class="info-label">Versão instalada</span>
+                    <span class="info-value">${
+                      installState.outdated
+                        ? `${escapeHtml(formatVersionLabel(installState.versionName))} → ${escapeHtml(formatVersionLabel(app.version))}`
+                        : escapeHtml(formatVersionLabel(installState.versionName))
+                    }</span>
+                  </div>`
+                : ""
+            }
             <div class="info-row">
               <span class="info-label">Categoria</span>
               <span class="info-value">${escapeHtml(app.category || "—")}</span>
@@ -870,6 +1013,10 @@
     `;
 
     // Attach detail button handlers
+    document.getElementById("btnOpenApp")?.addEventListener("click", () => {
+      if (app.packageName) openInstalledApp(app.packageName);
+    });
+
     document.getElementById("btnDownloadApk")?.addEventListener("click", () => {
       if (!apkUrl) return;
       downloadApkFile(apkUrl, app.name, app.version);
@@ -1002,13 +1149,17 @@
     });
   }
 
-  // Expose tiny helper for Android back button if needed
+  // Expose tiny helpers for Android lifecycle/back button
   window.hubGoBack = () => {
     if (state.activeAppId) {
       location.hash = "#/";
       return true;
     }
     return false;
+  };
+
+  window.hubOnResume = () => {
+    renderCurrentRoute();
   };
 
   async function setupHubApkButton() {
