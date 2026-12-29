@@ -22,6 +22,7 @@
     sourceLabel: "Catálogo local",
     isOffline: false,
     syncing: false,
+    installs: {},
   };
 
   // DOM References
@@ -253,7 +254,105 @@
     }
   }
 
-  function downloadApkFile(url, appName, version) {
+  function isInstallActive(appId) {
+    const info = state.installs[appId];
+    return Boolean(
+      info &&
+        (info.status === "downloading" ||
+          info.status === "preparing" ||
+          info.status === "confirming")
+    );
+  }
+
+  function formatInstallStatusText(info) {
+    if (!info) return { label: "Baixando...", meta: "", pct: 0, indeterminate: true };
+    if (info.status === "preparing") {
+      return {
+        label: info.message || "Preparando instalação...",
+        meta: "",
+        pct: 100,
+        indeterminate: true,
+      };
+    }
+    if (info.status === "confirming") {
+      return {
+        label: info.message || "Confirme na tela do Android...",
+        meta: "",
+        pct: 100,
+        indeterminate: false,
+      };
+    }
+    const hasTotal = info.totalBytes > 0;
+    const pct = hasTotal ? Math.min(100, Math.max(0, info.progress || 0)) : 0;
+    let meta = "";
+    if (hasTotal) {
+      meta = `${pct}% · ${formatBytes(info.downloadedBytes)} / ${formatBytes(info.totalBytes)}`;
+    } else if (info.downloadedBytes > 0) {
+      meta = formatBytes(info.downloadedBytes);
+    }
+    return {
+      label: info.message || "Baixando...",
+      meta,
+      pct,
+      indeterminate: !hasTotal,
+    };
+  }
+
+  function renderInstallProgressHtml(appId) {
+    const info = state.installs[appId];
+    if (!isInstallActive(appId)) return "";
+    const { label, meta, pct, indeterminate } = formatInstallStatusText(info);
+    return `
+      <div class="install-progress-card" id="installProgressCard" data-app-id="${escapeHtml(appId)}">
+        <div class="install-progress-top">
+          <span class="install-progress-label" id="installProgressLabel">${escapeHtml(label)}</span>
+          <span class="install-progress-meta" id="installProgressMeta">${escapeHtml(meta)}</span>
+        </div>
+        <div class="install-progress-track">
+          <div
+            class="install-progress-fill ${indeterminate ? "indeterminate" : ""}"
+            id="installProgressFill"
+            style="width: ${indeterminate ? 42 : pct}%;"
+          ></div>
+        </div>
+        ${
+          info.status === "downloading"
+            ? `<button type="button" class="install-cancel-btn" id="btnCancelApkInstall">Cancelar</button>`
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  function updateInstallProgressDom(appId) {
+    if (state.activeAppId !== appId) return;
+    const card = document.getElementById("installProgressCard");
+    if (!card || card.dataset.appId !== appId) {
+      renderDetailView(appId, true);
+      return;
+    }
+    const info = state.installs[appId];
+    if (!isInstallActive(appId)) {
+      renderDetailView(appId, true);
+      return;
+    }
+    const { label, meta, pct, indeterminate } = formatInstallStatusText(info);
+    const labelEl = document.getElementById("installProgressLabel");
+    const metaEl = document.getElementById("installProgressMeta");
+    const fillEl = document.getElementById("installProgressFill");
+    const cancelBtn = document.getElementById("btnCancelApkInstall");
+    if (labelEl) labelEl.textContent = label;
+    if (metaEl) metaEl.textContent = meta;
+    if (fillEl) {
+      fillEl.classList.toggle("indeterminate", indeterminate);
+      fillEl.style.width = `${indeterminate ? 42 : pct}%`;
+    }
+    if (cancelBtn && info.status !== "downloading") {
+      cancelBtn.remove();
+    }
+  }
+
+  function downloadApkFile(url, appName, version, appId) {
     const valid = safeUrl(url);
     if (!valid) return;
     const cleanName = (appName || "app")
@@ -264,6 +363,11 @@
       .replace(/^-|-$/g, "");
     const cleanVer = (version || "latest").replace(/[^a-zA-Z0-9._-]/g, "");
     const filename = `${cleanName}-${cleanVer}.apk`;
+
+    if (isAndroidApp() && typeof window.AndroidBridge.installApk === "function") {
+      window.AndroidBridge.installApk(valid, filename, appId || cleanName, appName || "app");
+      return;
+    }
 
     if (isAndroidApp() && typeof window.AndroidBridge.downloadApk === "function") {
       window.AndroidBridge.downloadApk(valid, filename);
@@ -673,7 +777,7 @@
      Rendering: Detail View
      ------------------------------------------------------------------------ */
 
-  function renderDetailView(appId) {
+  function renderDetailView(appId, preserveScroll = false) {
     const app = state.apps.find((a) => a.id === appId);
     if (!app) {
       location.hash = "#/";
@@ -729,13 +833,14 @@
 
     const otherApps = state.apps.filter((a) => a.id !== app.id).slice(0, 6);
     const installState = getAppInstallState(app);
+    const installActive = isInstallActive(app.id);
     const canOpenInstalled = installState.installed && !installState.isSelf;
     const showUpdateApk = Boolean(apkUrl && installState.installed && installState.outdated);
     const showDownloadApk = Boolean(apkUrl && !installState.installed);
     const repoOnlyUrl =
       !apkUrl && !websiteUrl && !releasesUrl ? safeUrl(app.repoUrl) : "";
     const hasAnyAction = Boolean(
-      showDownloadApk || showUpdateApk || canOpenInstalled || websiteUrl || releasesUrl || repoOnlyUrl
+      installActive || showDownloadApk || showUpdateApk || canOpenInstalled || websiteUrl || releasesUrl || repoOnlyUrl
     );
 
     let primarySlot = "";
@@ -810,7 +915,9 @@
           hasAnyAction
             ? `<div class="detail-actions">
                 ${
-                  showUpdateApk
+                  installActive
+                    ? renderInstallProgressHtml(app.id)
+                    : showUpdateApk
                     ? `<button type="button" class="btn btn-primary" id="btnDownloadApk">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -836,7 +943,7 @@
                 }
 
                 ${
-                  showDownloadApk
+                  !installActive && showDownloadApk
                     ? `<button type="button" class="btn ${primarySlot === "download" ? "btn-primary" : "btn-secondary"}" id="btnDownloadApk">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1047,7 +1154,13 @@
 
     document.getElementById("btnDownloadApk")?.addEventListener("click", () => {
       if (!apkUrl) return;
-      downloadApkFile(apkUrl, app.name, app.version);
+      downloadApkFile(apkUrl, app.name, app.version, app.id);
+    });
+
+    document.getElementById("btnCancelApkInstall")?.addEventListener("click", () => {
+      if (isAndroidApp() && typeof window.AndroidBridge.cancelApkInstall === "function") {
+        window.AndroidBridge.cancelApkInstall(app.id);
+      }
     });
 
     document.getElementById("btnOpenWebsite")?.addEventListener("click", () => {
@@ -1073,7 +1186,9 @@
       }
     });
 
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!preserveScroll) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
   function renderHomeView() {
@@ -1192,6 +1307,42 @@
 
   window.hubOnResume = () => {
     renderCurrentRoute();
+  };
+
+  window.hubInstallEvent = (payload) => {
+    if (!payload || !payload.appId) return;
+    const appId = String(payload.appId);
+    const status = String(payload.status || "");
+    const message = String(payload.message || "");
+
+    const isTerminal =
+      status === "installed" ||
+      status === "cancelled" ||
+      status === "error" ||
+      status === "permission_required";
+
+    if (isTerminal) {
+      delete state.installs[appId];
+      if (message) showToast(message);
+      if (state.activeAppId === appId) {
+        renderDetailView(appId, true);
+      } else if (status === "installed") {
+        renderAppsGrid();
+      }
+      return;
+    }
+
+    state.installs[appId] = {
+      status,
+      progress: Number(payload.progress) || 0,
+      downloadedBytes: Number(payload.downloadedBytes) || 0,
+      totalBytes: Number(payload.totalBytes) || 0,
+      message,
+    };
+
+    if (state.activeAppId === appId) {
+      updateInstallProgressDom(appId);
+    }
   };
 
   async function setupHubApkButton() {

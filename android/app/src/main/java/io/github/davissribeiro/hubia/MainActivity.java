@@ -29,6 +29,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,12 +39,17 @@ public class MainActivity extends Activity {
     private static final String APP_START_URL = "https://" + APP_HOST + "/index.html";
     private static final String ASSET_PREFIX = "www/";
 
+    private static volatile WeakReference<MainActivity> activeInstance = new WeakReference<>(null);
+
     private WebView webView;
+    private ApkInstallerManager installerManager;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstance = new WeakReference<>(this);
+        installerManager = new ApkInstallerManager(this);
 
         webView = new WebView(this);
         webView.setFitsSystemWindows(true);
@@ -87,12 +93,55 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        activeInstance = new WeakReference<>(this);
+        if (installerManager != null) {
+            installerManager.resumePendingIfAllowed(this);
+        }
         if (webView != null) {
             webView.evaluateJavascript(
                     "if (window.hubOnResume) { window.hubOnResume(); }",
                     null
             );
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (activeInstance.get() == this) {
+            activeInstance = new WeakReference<>(null);
+        }
+        if (installerManager != null) {
+            installerManager.shutdown();
+        }
+        super.onDestroy();
+    }
+
+    static void dispatchInstallEvent(
+            String appId,
+            String status,
+            int progress,
+            long downloadedBytes,
+            long totalBytes,
+            String message
+    ) {
+        MainActivity activity = activeInstance.get();
+        if (activity == null || activity.isFinishing()) return;
+        activity.runOnUiThread(() -> {
+            if (activity.webView == null) return;
+            try {
+                JSONObject payload = new JSONObject();
+                payload.put("appId", appId != null ? appId : "");
+                payload.put("status", status != null ? status : "");
+                payload.put("progress", progress);
+                payload.put("downloadedBytes", downloadedBytes);
+                payload.put("totalBytes", totalBytes);
+                payload.put("message", message != null ? message : "");
+                String js = "if (window.hubInstallEvent) { window.hubInstallEvent("
+                        + payload.toString() + "); }";
+                activity.webView.evaluateJavascript(js, null);
+            } catch (Exception ignored) {
+            }
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -320,6 +369,17 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void startApkInstall(String url, String filename, String appId, String appName) {
+        if (!isSafeHttpUrl(url)) return;
+        runOnUiThread(() -> {
+            if (installerManager != null) {
+                installerManager.startInstall(this, url, filename, appId, appName);
+            } else {
+                startApkDownload(url, filename);
+            }
+        });
+    }
+
     public class AndroidBridge {
         private final MainActivity activity;
 
@@ -340,6 +400,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadApk(String url, String filename) {
             activity.startApkDownload(url, filename);
+        }
+
+        @JavascriptInterface
+        public void installApk(String url, String filename, String appId, String appName) {
+            activity.startApkInstall(url, filename, appId, appName);
+        }
+
+        @JavascriptInterface
+        public void cancelApkInstall(String appId) {
+            if (activity.installerManager != null) {
+                activity.installerManager.cancel(appId);
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstallPackages() {
+            return activity.installerManager != null && activity.installerManager.canInstallPackages();
+        }
+
+        @JavascriptInterface
+        public void openUnknownSourcesSettings() {
+            activity.runOnUiThread(() -> {
+                if (activity.installerManager != null) {
+                    activity.installerManager.openUnknownSourcesSettings(activity);
+                }
+            });
         }
 
         @JavascriptInterface
