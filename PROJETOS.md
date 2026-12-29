@@ -5,6 +5,8 @@
 > Você pode preencher direto lá no Google Sheets (recomendado!) **ou** na tabela abaixo aqui no GitHub. Depois é só me avisar no chat do Antigravity (ex.: *"Atualize o HubIA pela planilha"*) que eu leio os dados direto da fonte, atualizo o `www/apps.json`, gero ícones se precisar e publico!
 
 > **Dica:** Se você preencher a coluna **Repo GitHub**, o HubIA puxa automaticamente a **última versão**, **data**, **notas da versão** e o **link direto do `.apk`** das Releases do repositório — não precisa preencher link de APK manualmente!
+>
+> **Adaptando um projeto novo ou atual?** Use o guia técnico em **[`INTEGRACAO_HUBIA.md`](INTEGRACAO_HUBIA.md)** (assinatura fixa de APK, versionamento, Releases, ícones e formato de `www/apps.json`).
 
 | Nome | Categoria | Estado | Autor | Repo GitHub (`usuario/repo`) | Link do Site | Plataformas | Resumo curto |
 | --- | --- | --- | --- | --- | --- | --- | --- |

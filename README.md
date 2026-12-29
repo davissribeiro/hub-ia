@@ -14,6 +14,7 @@ Um hub simples e limpo dos seus projetos de IA, inspirado na **Google Play Store
 
 ```text
 hub-ia/
+├── INTEGRACAO_HUBIA.md        # Guia completo para adaptar projetos novos ou existentes ao HubIA
 ├── PROJETOS.md                # Tabela fácil para cadastrar/editar seus projetos direto no GitHub
 ├── www/                       # Interface web (fonte única da verdade)
 │   ├── index.html
@@ -23,8 +24,18 @@ hub-ia/
 │   ├── manifest.json
 │   └── assets/icons/          # Ícones dos apps
 ├── android/                   # Projeto Android WebView (leve, sem dependências extras)
-└── .github/workflows/         # Automação para gerar APK e publicar no GitHub Pages
+└── .github/workflows/         # Automação para gerar APK assinado e publicar no GitHub Pages
 ```
+
+---
+
+## Como preparar um projeto novo ou atual para o HubIA
+
+Consulte **[`INTEGRACAO_HUBIA.md`](INTEGRACAO_HUBIA.md)** (ou passe o link direto para qualquer agente de IA):
+
+> *"Leia `https://raw.githubusercontent.com/davissribeiro/hub-ia/main/INTEGRACAO_HUBIA.md` e faça os ajustes necessários para este projeto funcionar dentro do HubIA."*
+
+Ele cobre assinatura fixa de APK (via GitHub Actions Secrets, evitando conflito de pacote ao atualizar), `versionCode`/`versionName`, Releases públicas, detecção de app instalado, projetos Web/CLI/Plugin e o formato exato de `www/apps.json` + ícone.
 
 ---
 
@@ -42,9 +53,12 @@ Exemplo de entrada em `www/apps.json`:
   "name": "Meu App IA",
   "shortTag": "Assistente diário",
   "category": "Produtividade",
+  "author": "Davi Ribeiro",
+  "status": "Em testes",
   "icon": "assets/icons/meu-app.png",
+  "packageName": "br.davi.meuapp",
   "accentColor": "#01875F",
-  "developer": "davissribeiro",
+  "developer": "Davi Ribeiro",
   "version": "1.0.0",
   "size": "10,0 MB",
   "platforms": ["Android", "Web"],
@@ -82,10 +96,12 @@ Quando um app tem `"githubRepo": "usuario/repositorio"`:
 1. Acesse a aba **Releases** do repositório no GitHub para baixar a versão mais recente (`Hub-IA.apk`).
 2. Ou acesse **Actions → Build Hub IA APK** para baixar o artifact `Hub-IA-APK` gerado automaticamente a cada atualização.
 
-Para gerar uma nova Release com APK anexado automaticamente:
+O workflow assina o APK em modo **release** com um keystore fixo salvo nos secrets do repositório (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`), permitindo atualizar por cima sem conflito de pacote.
+
+Para gerar uma nova Release com APK anexado automaticamente (lembre de aumentar `versionCode` e `versionName` em `android/app/build.gradle`):
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.2.3
+git push origin v1.2.3
 ```
 
 ## Compilando o APK localmente
@@ -95,4 +111,5 @@ Com JDK 21 e Android SDK instalados:
 cd android
 gradle assembleDebug
 ```
-O APK gerado ficará em `android/app/build/outputs/apk/debug/app-debug.apk`.
+Para gerar build release assinado localmente, defina `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD` e rode `gradle assembleRelease`.
+
