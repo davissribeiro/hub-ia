@@ -16,6 +16,7 @@
         <package android:name="br.davi.figurinhas" />
         <package android:name="br.davi.xadrez" />
         <package android:name="com.davissribeiro.controle" />
+        <package android:name="io.github.davissribeiro.busu" />
     </queries>
 
     <application

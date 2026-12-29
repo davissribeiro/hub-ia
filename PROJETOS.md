@@ -19,6 +19,7 @@
 | Painel Dificult | Gestão | Estável | Davi Ribeiro | | https://dificult-teste.pages.dev/dificult-hub | Web | Painel corporativo de gestão de projetos com dados fictícios. |
 | Controle | Gestão | Em testes | Davi Ribeiro | davissribeiro/controle | https://controle-pessoal.cloud.run/ | Android, Web | Aplicativo pessoal modular para acompanhar saúde, compromissos e finanças. |
 | Swing trade B3 | Financeiro | Em desenvolvimento | Davi Ribeiro | | | Python | Estudo com scripts Python para identificar padrões de swing trade na B3. |
+| Busu | Utilidades | Em testes | Davi Ribeiro | davissribeiro/Busu | https://davissribeiro.github.io/Busu/ | Android, Web | Horários offline, rotas com integração e GPS ao vivo dos ônibus no Plano Piloto (DF). |
 
 ---
 
