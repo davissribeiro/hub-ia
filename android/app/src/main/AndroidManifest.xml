@@ -15,6 +15,7 @@
         <package android:name="br.com.visor" />
         <package android:name="br.davi.figurinhas" />
         <package android:name="br.davi.xadrez" />
+        <package android:name="com.davissribeiro.controle" />
     </queries>
 
     <application

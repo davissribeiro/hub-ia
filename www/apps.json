@@ -26,14 +26,15 @@
       "packageName": "br.com.visor",
       "accentColor": "#374151",
       "developer": "Davi Ribeiro",
-      "version": "0.2-build1",
-      "size": "16 KB",
+      "version": "0.6.0",
+      "size": "23 KB",
       "platforms": ["Android", "Web"],
-      "updatedAt": "2026-11-30",
+      "updatedAt": "2026-12-29",
       "githubRepo": "davissribeiro/visualizador-de-rede-social",
-      "apkUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/download/v0.2-build1/Visor.apk",
-      "releasesUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/tag/v0.2-build1",
+      "apkUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/download/0.6.0/Visor.apk",
+      "releasesUrl": "https://github.com/davissribeiro/visualizador-de-rede-social/releases/tag/0.6.0",
       "websiteUrl": "https://davissribeiro.github.io/visualizador-de-rede-social/",
+      "note": "Troca única de assinatura na 0.6.0: quem usa versão anterior deve desinstalar o app antigo uma única vez antes de instalar esta release. A partir da 0.6.0, as atualizações instalam por cima normalmente.",
       "summary": "Ver posts de redes sociais sem precisar dos aplicativos oficiais nem de login.",
       "description": "O Visor permite abrir e visualizar publicações de redes sociais diretamente pelo celular ou navegador, de forma leve e sem precisar manter vários aplicativos instalados ou enfrentar bloqueios de visualização.",
       "features": [
@@ -43,8 +44,9 @@
         "Atualizações e APK sincronizados direto das Releases do GitHub"
       ],
       "changelog": [
-        "Baixe o Visor.apk no celular e instale.",
-        "Build v0.2-build1 publicada no GitHub Releases."
+        "Build migrado para assinatura fixa de release (v1 + v2) via GitHub Actions Secrets.",
+        "Versionamento semver limpo (0.6.0, versionCode 6).",
+        "Na primeira troca a partir da 0.5 ou anterior, desinstale o app antigo uma única vez antes de instalar."
       ],
       "highlights": [
         { "title": "Leitura sem login", "subtitle": "Abra publicações sem barreiras de conta" },
@@ -63,34 +65,34 @@
       "packageName": "br.davi.figurinhas",
       "accentColor": "#16A34A",
       "developer": "Davi Ribeiro",
-      "version": "0.3",
-      "size": "2,9 MB",
+      "version": "0.8",
+      "size": "3,0 MB",
       "platforms": ["Android"],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-29",
       "githubRepo": "davissribeiro/figurinhas",
-      "apkUrl": "https://github.com/davissribeiro/figurinhas/releases/download/v0.3/Figurinhas.apk",
-      "releasesUrl": "https://github.com/davissribeiro/figurinhas/releases/tag/v0.3",
+      "apkUrl": "https://github.com/davissribeiro/figurinhas/releases/download/v0.8/Figurinhas.apk",
+      "releasesUrl": "https://github.com/davissribeiro/figurinhas/releases/tag/v0.8",
       "websiteUrl": "",
+      "note": "Troca única de assinatura na v0.8: quem usa v0.7 ou anterior deve exportar o backup .zip antes de desinstalar o app antigo, instalar a v0.8 e restaurar o backup.",
       "summary": "Criar figurinhas para o WhatsApp sem precisar ver propagandas.",
-      "description": "Aplicativo Android limpo e sem anúncios para criar, organizar e enviar pacotes de figurinhas para o WhatsApp, com suporte a figurinhas paradas e animadas e uma pasta fixa de figurinhas soltas.",
+      "description": "Aplicativo Android limpo e sem anúncios para criar, organizar, fazer backup e enviar pacotes de figurinhas paradas e animadas para o WhatsApp, com pasta fixa de figurinhas soltas, recorte automático e importação direta da pasta do WhatsApp.",
       "features": [
         "Totalmente livre de propagandas",
-        "Pasta fixa 'Figurinhas soltas' para paradas e animadas",
-        "Mover e copiar figurinhas entre pacotes em lote",
-        "Importação de .webp e imagens do celular ignorando repetidas",
-        "Importação de pacotes por link do Sticker.ly"
+        "Backup e restauração completa em .zip (pacotes, figurinhas, soltas e histórico)",
+        "Editor de fotos e vídeos com recorte automático de fundo (ML Kit) e ajuste de animadas",
+        "Pasta fixa 'Figurinhas soltas' para organizar paradas e animadas sem limite",
+        "Importação da pasta do WhatsApp, compartilhamento de arquivos/.zip e lote de mover/copiar"
       ],
       "changelog": [
-        "Pasta fixa \"Figurinhas soltas\": sem limite, aceita paradas e animadas",
-        "Mover / Copiar figurinhas entre pacotes e soltas com modo de seleção",
-        "Importar .webp ou outras imagens do celular ignorando repetidas",
-        "Importar pacote do Sticker.ly pelo link (novo pacote ou soltas)",
-        "Compartilhar várias figurinhas ou link do Sticker.ly direto para o app"
+        "Nova keystore dedicada de assinatura (via GitHub Actions Secrets, v1+v2)",
+        "Backup e restauração completa (.zip) na tela inicial",
+        "Validação automática das regras do WhatsApp e ajuste de figurinhas animadas",
+        "Correção da assinatura e remoção da keystore antiga do repositório público"
       ],
       "highlights": [
         { "title": "Zero propagandas", "subtitle": "Crie figurinhas sem interrupções" },
-        { "title": "Figurinhas soltas", "subtitle": "Guarde paradas e animadas em um lugar" },
-        { "title": "Importação prática", "subtitle": "Aceita .webp e links externos" }
+        { "title": "Backup completo", "subtitle": "Exporte e restaure todos os pacotes em .zip" },
+        { "title": "Editor e organização", "subtitle": "Recorte automático, vídeos e figurinhas soltas" }
       ]
     },
     {
@@ -104,14 +106,15 @@
       "packageName": "br.davi.xadrez",
       "accentColor": "#65A30D",
       "developer": "Davi Ribeiro",
-      "version": "app-v0.1-build7",
-      "size": "43 KB",
+      "version": "0.2.0",
+      "size": "44 KB",
       "platforms": ["Android", "Web"],
-      "updatedAt": "2026-12-05",
+      "updatedAt": "2026-12-29",
       "githubRepo": "davissribeiro/analisador-xadrez",
-      "apkUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/download/app-v0.1-build7/Analisador.apk",
-      "releasesUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/tag/app-v0.1-build7",
+      "apkUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/download/v0.2.0/Analisador.apk",
+      "releasesUrl": "https://github.com/davissribeiro/analisador-xadrez/releases/tag/v0.2.0",
       "websiteUrl": "https://davissribeiro.github.io/analisador-xadrez/",
+      "note": "Troca única de assinatura na v0.2.0: quem usa a versão antiga (app-v0.1-build7) deve desinstalar uma única vez antes de instalar este APK. Depois as atualizações instalam por cima normalmente.",
       "summary": "Análise gratuita de partidas de xadrez com aberturas e fechamentos.",
       "description": "Analise suas partidas de xadrez gratuitamente direto no navegador ou no celular via APK, com avaliação de lances, além de estudo de aberturas e fechamentos sem precisar de assinatura.",
       "features": [
@@ -121,8 +124,9 @@
         "Disponível tanto na Web quanto em APK Android"
       ],
       "changelog": [
-        "Baixe o Analisador.apk no celular e instale.",
-        "Build app-v0.1-build7 publicada no GitHub Releases."
+        "Build migrado para assinatura fixa de release (SHA-256 consistente para atualizações por cima).",
+        "Versionamento semver limpo (v0.2.0, versionCode 2), removendo o sufixo -buildN.",
+        "Na primeira troca a partir da versão app-v0.1-build7, desinstale o app antigo uma única vez antes de instalar este APK."
       ],
       "highlights": [
         { "title": "Análise gratuita", "subtitle": "Avalie partidas sem pagar assinatura" },
@@ -296,14 +300,15 @@
       "packageName": "com.davissribeiro.controle",
       "accentColor": "#0F766E",
       "developer": "Davi Ribeiro",
-      "version": "1.1",
-      "size": "4,5 MB",
+      "version": "1.3",
+      "size": "3,5 MB",
       "platforms": ["Android", "Web"],
       "updatedAt": "2026-12-29",
       "githubRepo": "davissribeiro/controle",
-      "apkUrl": "https://github.com/davissribeiro/controle/releases/download/v1.1/controle.apk",
-      "releasesUrl": "https://github.com/davissribeiro/controle/releases/tag/v1.1",
+      "apkUrl": "https://github.com/davissribeiro/controle/releases/download/v1.3/controle.apk",
+      "releasesUrl": "https://github.com/davissribeiro/controle/releases/tag/v1.3",
       "websiteUrl": "https://controle-pessoal.cloud.run/",
+      "note": "Troca única de assinatura na v1.3: quem usa v1.2 ou anterior deve desinstalar o app antigo uma única vez antes de instalar esta release. A partir da v1.4, as atualizações instalam por cima normalmente.",
       "summary": "Aplicativo pessoal modular para acompanhar saúde, compromissos e finanças em um só lugar.",
       "description": "Aplicativo pessoal modular e offline-first para acompanhar saúde, compromissos e finanças em um só lugar, com sincronização opcional em nuvem via Conta Google, gráficos de evolução, lembretes locais e proteção por PIN ou padrão na área de investimentos.",
       "features": [
@@ -314,9 +319,9 @@
         "Funcionamento offline-first com backup JSON e sync Google opcional"
       ],
       "changelog": [
-        "Ajustes de UX em saúde, financeiro, importadores, modais e mobile",
-        "Fluxo nativo de login Google no APK Android",
-        "Publicação automática do APK nas Releases do GitHub (v1.1)"
+        "Assinatura fixa de release (v2) migrada para os secrets padronizados ANDROID_*.",
+        "Ajustes de UX em saúde, financeiro, importadores, modais e mobile.",
+        "Fluxo nativo de login Google no APK Android (v1.3, versionCode 4)."
       ],
       "highlights": [
         { "title": "Saúde e rotina", "subtitle": "Peso, sono, refeições e exercícios" },

@@ -129,7 +129,7 @@ Faça exatamente isto:
    - Decodificar `ANDROID_KEYSTORE_BASE64` para `${RUNNER_TEMP}/release.jks`.
    - Rodar `gradle assembleRelease --no-daemon` com as 4 variáveis de ambiente (`ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
    - Gerar **1 único arquivo `.apk` universal assinado** (não habilite *ABI splits* nem anexe APKs `debug` ou `unsigned` na mesma Release). Copie `app-release.apk` para um nome limpo e estável (ex.: `<NomeDoApp>.apk`).
-   - Verificar a assinatura no log com `keytool -printcert -jarfile <NomeDoApp>.apk | grep -E "Owner:|SHA256:"`.
+   - Verificar a assinatura no log com `keytool -printcert -jarfile <NomeDoApp>.apk | grep -E "Owner:|SHA256:"` — e, para APKs apenas v2 (comum quando `minSdkVersion >= 24` e `enableV1Signing` não está ativo, onde `keytool` retorna `Not a signed jar file`), usar fallback automático para `apksigner verify --print-certs <NomeDoApp>.apk | grep -E "DN:|SHA-256 digest:"`.
    - Apagar `${RUNNER_TEMP}/release.jks` em um step com `if: always()`.
    - Anexar **somente** `<NomeDoApp>.apk` à GitHub Release ao dar push em tags `v*` (via `softprops/action-gh-release@v2`, `permissions: contents: write`, `generate_release_notes: true`).
 
@@ -242,7 +242,7 @@ Use **todos** os campos relevantes neste padrão (mantenha `www/apps.json` váli
 - [ ] **Android:** Launcher Activity com `android:exported="true"`, `ACTION_MAIN` e `CATEGORY_LAUNCHER`.
 - [ ] **Android:** workflow usa `assembleRelease` com os 4 secrets (`ANDROID_KEYSTORE_*`) e falha imediatamente se algum faltar (não depende do fallback *unsigned* local do `build.gradle`); `.jks` nunca commitado no repo.
 - [ ] **Android (keystore):** 1 keystore dedicada por app; backup privado salvo no Google Drive em `Projetos / Backup Keystore / <Nome do Projeto> - Backup Keystore` (`.jks` + `credentials.env` + `LEIA-ME.txt`, sem compartilhamento público). Se o Drive não estiver conectado, não apague a cópia da VM antes da confirmação do backup.
-- [ ] **Android:** release publicada (não *draft*/*prerelease*) em repo **público** com **1 único `.apk` universal assinado** anexado e assinatura SHA-256 conferida (`keytool -printcert -jarfile`).
+- [ ] **Android:** release publicada (não *draft*/*prerelease*) em repo **público** com **1 único `.apk` universal assinado** anexado e assinatura SHA-256 conferida (`keytool -printcert -jarfile`, ou `apksigner verify --print-certs` em APKs apenas v2).
 - [ ] **Web:** URL `https://` responde normalmente e funciona bem em tela de celular; `githubRepo` preenchido **só** se houver Releases públicas em repo público (caso contrário, `""`).
 - [ ] **Sem APK/site/release (ou repo privado):** `githubRepo` vazio `""`, `repoUrl` e `note` preenchidos.
 - [ ] **HubIA:** ícone `www/assets/icons/<id>.png`, entrada validada em `www/apps.json` e linha atualizada em `PROJETOS.md`.
