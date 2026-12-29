@@ -136,8 +136,9 @@
   }
 
   function formatVersionLabel(ver) {
-    const clean = String(ver || "").trim();
+    const clean = String(ver || "").trim().replace(/^app-/i, "");
     if (!clean) return "—";
+    if (/^v\d/i.test(clean)) return `v${clean.slice(1)}`;
     return /^\d/.test(clean) ? `v${clean}` : clean;
   }
 
@@ -574,7 +575,11 @@
 
     const rel = cached.data;
     merged.syncedRelease = true;
-    merged.version = rel.tag_name ? rel.tag_name.replace(/^v/i, "") : merged.version;
+    const cleanTag = String(rel.tag_name || "")
+      .trim()
+      .replace(/^app-/i, "")
+      .replace(/^v/i, "");
+    merged.version = cleanTag || merged.version;
     merged.releasesUrl = rel.html_url || `https://github.com/${repo}/releases`;
     if (rel.published_at) merged.updatedAt = rel.published_at;
     if (rel.body && rel.body.trim()) merged.releaseNotesMarkdown = rel.body;
@@ -722,7 +727,7 @@
       .map((app) => {
         const hasApk = Boolean(safeUrl(app.apkUrl));
         const installState = getAppInstallState(app);
-        const versionBadge = app.version ? `v${escapeHtml(app.version)}` : escapeHtml(app.category || "");
+        const versionBadge = app.version ? escapeHtml(formatVersionLabel(app.version)) : escapeHtml(app.category || "");
         const meta = app.shortTag || versionBadge;
         let badgeHtml = "";
         if (installState.installed && installState.outdated) {
