@@ -732,7 +732,11 @@
     const canOpenInstalled = installState.installed && !installState.isSelf;
     const showUpdateApk = Boolean(apkUrl && installState.installed && installState.outdated);
     const showDownloadApk = Boolean(apkUrl && !installState.installed);
-    const hasAnyAction = Boolean(showDownloadApk || showUpdateApk || canOpenInstalled || websiteUrl || releasesUrl);
+    const repoOnlyUrl =
+      !apkUrl && !websiteUrl && !releasesUrl ? safeUrl(app.repoUrl) : "";
+    const hasAnyAction = Boolean(
+      showDownloadApk || showUpdateApk || canOpenInstalled || websiteUrl || releasesUrl || repoOnlyUrl
+    );
 
     let primarySlot = "";
     if (showUpdateApk) primarySlot = "update";
@@ -740,6 +744,7 @@
     else if (showDownloadApk) primarySlot = "download";
     else if (websiteUrl) primarySlot = "site";
     else if (releasesUrl) primarySlot = "releases";
+    else if (repoOnlyUrl) primarySlot = "repo";
 
     el.detailView.innerHTML = `
       <div class="detail-wrap">
@@ -867,14 +872,35 @@
                       </button>`
                     : ""
                 }
+
+                ${
+                  repoOnlyUrl
+                    ? `<button type="button" class="btn btn-primary" id="btnOpenRepoOnly">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                        </svg>
+                        Abrir repositório
+                      </button>`
+                    : ""
+                }
               </div>
-              <div style="height: 10px;"></div>`
+              ${
+                app.note
+                  ? `<div class="dev-only-note">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4M12 8h.01"></path>
+                      </svg>
+                      <span>${escapeHtml(app.note)}</span>
+                    </div>`
+                  : `<div style="height: 10px;"></div>`
+              }`
             : `<div class="dev-only-note">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M12 16v-4M12 8h.01"></path>
                 </svg>
-                <span>Projeto em fase de estudo local (sem repositório ou APK público ainda).</span>
+                <span>${escapeHtml(app.note || "Projeto em fase de estudo local (sem repositório ou APK público ainda).")}</span>
               </div>`
         }
 
@@ -968,6 +994,8 @@
               <span class="info-value">${
                 app.githubRepo
                   ? escapeHtml(app.githubRepo)
+                  : app.repoUrl
+                  ? escapeHtml(String(app.repoUrl).replace(/^https?:\/\/github\.com\//i, "").replace(/\/$/, ""))
                   : "Local / privado"
               }</span>
             </div>
@@ -1030,6 +1058,10 @@
     document.getElementById("btnOpenReleases")?.addEventListener("click", () => {
       if (!releasesUrl) return;
       openExternalLink(releasesUrl);
+    });
+
+    document.getElementById("btnOpenRepoOnly")?.addEventListener("click", () => {
+      if (repoOnlyUrl) openExternalLink(repoOnlyUrl);
     });
 
     document.getElementById("btnCopyApkUrl")?.addEventListener("click", async () => {
