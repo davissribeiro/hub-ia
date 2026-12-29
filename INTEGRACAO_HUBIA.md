@@ -83,7 +83,16 @@ Faça exatamente isto:
      ```
      Salve os 4 valores via stdin no GitHub Actions Secrets (`gh secret set ...`).
    - **Backup obrigatório fora da VM remota (CRÍTICO):** a VM remota é **efêmera** (arquivos em `/tmp` ou no disco dela podem ser perdidos ao encerrar/resetar o ambiente).
-     - **Para agentes de IA:** após gerar o `.jks` e cadastrar os 4 secrets no GitHub, **entregue o arquivo `.jks` ao usuário** (junto do nome do alias e orientação para guardar as senhas em cofre de senhas) e **não apague a cópia da VM antes que o usuário confirme que salvou o backup fora dela** (mantendo-o sempre fora do `git` e de repositórios públicos).
+     - **Padrão de backup privado no Google Drive:** sempre que o Google Drive estiver conectado, faça backup em:
+       - Localize a pasta **`Projetos`** (a que contém os projetos do HubIA, como `Controle`, `Hub-ia`, `Orquestrador`, `Visor` — **nunca** use uma pasta `Projetos` antiga diferente).
+       - Dentro dela, entre em **`Backup Keystore`** (crie se não existir).
+       - Dentro de `Backup Keystore`, crie uma pasta **privada** (sem compartilhamento) chamada **`<Nome do Projeto> - Backup Keystore`** (ex.: `HubIA - Backup Keystore`).
+       - Envie para essa pasta:
+         1. `<app>-release.jks` (arquivo do keystore)
+         2. `credentials.env` (`ALIAS`, `STORE_PASS`, `KEY_PASS`)
+         3. `LEIA-ME.txt` (repositório, `applicationId`, SHA-256 do certificado, validade e mapeamento dos 4 secrets do GitHub Actions).
+     - **Se o Google Drive não estiver conectado**, avise o usuário para conectar ou entregue o backup por outro meio seguro, e **não apague a cópia da VM antes que o usuário confirme que salvou o backup fora dela** (mantendo-o sempre fora do `git` e de repositórios públicos).
+     - **Nunca** compartilhe publicamente a pasta nem commite o `.jks` ou senhas no GitHub.
      - Perder o `.jks` (ou a senha) obriga a desinstalar/reinstalar o app uma vez no futuro para trocar de assinatura e impede atualizar um app já publicado na Google Play.
    - **Se já tinha APK antigo publicado com assinatura aleatória de debug**, avise o usuário que na primeira troca será necessário **desinstalar uma única vez** no celular e instalar o novo APK assinado; depois disso todas as atualizações instalam por cima normalmente.
 3. **Configure `signingConfigs.release` em `android/app/build.gradle`** (lendo variáveis de ambiente):
@@ -232,7 +241,7 @@ Use **todos** os campos relevantes neste padrão (mantenha `www/apps.json` váli
 - [ ] **Android:** `applicationId` estável, `versionCode` incrementado, `versionName` igual à tag semver limpa (`vX.Y.Z` ou `vX.Y`, sem sufixos como `-buildN`).
 - [ ] **Android:** Launcher Activity com `android:exported="true"`, `ACTION_MAIN` e `CATEGORY_LAUNCHER`.
 - [ ] **Android:** workflow usa `assembleRelease` com os 4 secrets (`ANDROID_KEYSTORE_*`) e falha imediatamente se algum faltar (não depende do fallback *unsigned* local do `build.gradle`); `.jks` nunca commitado no repo.
-- [ ] **Android (keystore):** 1 keystore dedicada por app; agente entregou o `.jks` ao usuário para backup fora da VM efêmera (pasta privada / cofre de senhas) e **não apagou** a cópia da VM antes da confirmação do backup.
+- [ ] **Android (keystore):** 1 keystore dedicada por app; backup privado salvo no Google Drive em `Projetos / Backup Keystore / <Nome do Projeto> - Backup Keystore` (`.jks` + `credentials.env` + `LEIA-ME.txt`, sem compartilhamento público). Se o Drive não estiver conectado, não apague a cópia da VM antes da confirmação do backup.
 - [ ] **Android:** release publicada (não *draft*/*prerelease*) em repo **público** com **1 único `.apk` universal assinado** anexado e assinatura SHA-256 conferida (`keytool -printcert -jarfile`).
 - [ ] **Web:** URL `https://` responde normalmente e funciona bem em tela de celular; `githubRepo` preenchido **só** se houver Releases públicas em repo público (caso contrário, `""`).
 - [ ] **Sem APK/site/release (ou repo privado):** `githubRepo` vazio `""`, `repoUrl` e `note` preenchidos.
