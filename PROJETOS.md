@@ -15,7 +15,7 @@
 | Orquestrador | Gestão | Em testes | Davi Ribeiro | davissribeiro/orquestrador | https://davissribeiro.github.io/orquestrador/ | Web | Gerenciador de projetos com acompanhamento de etapas e sugestão de IA. |
 | Maestro | Gestão | Em testes | Davi Ribeiro | davissribeiro/maestro | | Antigravity, CLI | Plugin e CLI gratuita que recomenda o melhor modelo de IA por etapa usando benchmarks reais. |
 | Painel Dificult | Gestão | Estável | Davi Ribeiro | | https://dificult-teste.pages.dev/dificult-hub | Web | Painel corporativo de gestão de projetos com dados fictícios. |
-| Controle | Gestão | Em testes | Davi Ribeiro | | https://controle-pessoal.cloud.run/ | Android, Web | Aplicativo pessoal modular para acompanhar saúde, compromissos e finanças. |
+| Controle | Gestão | Em testes | Davi Ribeiro | davissribeiro/controle | https://controle-pessoal.cloud.run/ | Android, Web | Aplicativo pessoal modular para acompanhar saúde, compromissos e finanças. |
 | Swing trade B3 | Financeiro | Em desenvolvimento | Davi Ribeiro | | | Python | Estudo com scripts Python para identificar padrões de swing trade na B3. |
 
 ---
